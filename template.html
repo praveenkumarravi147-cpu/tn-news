@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TN &amp; India News · தமிழ்நாடு &amp; இந்தியா செய்திகள்</title>
+<meta name="description" content="Automatically updated Tamil Nadu and India headlines in English and Tamil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f5;--card:#fff;--text:#1c1b1a;--mute:#6b6762;--line:#e7e2db;--accent:#b4232a}
+@media(prefers-color-scheme:dark){:root{--bg:#141313;--card:#1e1c1b;--text:#f1eeea;--mute:#a19b94;--line:#33302d;--accent:#ff6b6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,"Noto Sans Tamil",system-ui,sans-serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px}
+h1{font-size:1.15rem;margin:0;color:var(--accent)}
+.row{display:flex;gap:8px;padding-bottom:10px;flex-wrap:wrap;align-items:center}
+button,input{font:inherit}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--text);padding:6px 14px;border-radius:99px;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+input{flex:1;min-width:120px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--text)}
+main{padding:14px 0 40px}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+article a{color:var(--text);text-decoration:none;font-weight:600;font-size:1.02rem;line-height:1.4}
+article a:hover{color:var(--accent)}
+.meta{color:var(--mute);font-size:.8rem;margin-top:4px}
+.sum{color:var(--mute);font-size:.9rem;margin:6px 0 0}
+footer,.empty{color:var(--mute);font-size:.8rem;text-align:center;padding:16px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1 id="title"></h1><span class="meta" id="upd"></span></div>
+  <div class="row" id="tabs"></div>
+  <div class="row"><input id="q" type="search"></div>
+</div></header>
+<main class="wrap"><div id="list"></div>
+<footer id="foot"></footer></main>
+<script>
+const D=__DATA__;
+const UI={
+ en:{title:"TN & India News",tamilnadu:"Tamil Nadu",india:"India",search:"Search headlines…",upd:"Updated",none:"No stories found.",
+     foot:"Headlines are linked to their original publishers. Updated automatically every 30 minutes."},
+ ta:{title:"தமிழ்நாடு & இந்தியா செய்திகள்",tamilnadu:"தமிழ்நாடு",india:"இந்தியா",search:"தலைப்புகளைத் தேடுங்கள்…",upd:"புதுப்பிப்பு",none:"செய்திகள் இல்லை.",
+     foot:"தலைப்புகள் அசல் வெளியீட்டாளர்களின் இணைப்புகளுடன் உள்ளன. ஒவ்வொரு 30 நிமிடத்திற்கும் தானாகப் புதுப்பிக்கப்படும்."}
+};
+const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get("lang","en"), sec=store.get("sec","tamilnadu"), q="";
+const $=id=>document.getElementById(id);
+function ago(ts){
+  const m=Math.max(1,Math.round((Date.now()/1000-ts)/60));
+  const t=lang==="ta"
+   ?(m<60?m+" நிமி முன்":m<1440?Math.round(m/60)+" மணி முன்":Math.round(m/1440)+" நாள் முன்")
+   :(m<60?m+"m ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago");
+  return t;
+}
+function pill(label,pressed,fn){
+  const b=document.createElement("button");b.className="pill";b.textContent=label;
+  b.setAttribute("aria-pressed",pressed);b.onclick=fn;return b;
+}
+function render(){
+  const u=UI[lang];
+  document.documentElement.lang=lang==="ta"?"ta":"en";
+  $("title").textContent=u.title; $("q").placeholder=u.search; $("foot").textContent=u.foot;
+  $("upd").textContent=u.upd+": "+ago(D.updated);
+  const tabs=$("tabs"); tabs.replaceChildren();
+  ["tamilnadu","india"].forEach(s=>tabs.append(pill(u[s],s===sec,()=>{sec=s;store.set("sec",s);render()})));
+  const sp=document.createElement("span");sp.style.flex="1";tabs.append(sp);
+  tabs.append(pill("English",lang==="en",()=>{lang="en";store.set("lang","en");render()}));
+  tabs.append(pill("தமிழ்",lang==="ta",()=>{lang="ta";store.set("lang","ta");render()}));
+  const list=$("list"); list.replaceChildren();
+  const items=(D[lang][sec]||[]).filter(i=>!q||(i.t+" "+i.s).toLowerCase().includes(q));
+  if(!items.length){const e=document.createElement("div");e.className="empty";e.textContent=u.none;list.append(e);return}
+  items.forEach(i=>{
+    const a=document.createElement("article");
+    const l=document.createElement("a");l.href=i.u;l.target="_blank";l.rel="noopener noreferrer";l.textContent=i.t;
+    const m=document.createElement("div");m.className="meta";m.textContent=i.s+" · "+ago(i.ts);
+    a.append(l,m);
+    if(i.d){const p=document.createElement("p");p.className="sum";p.textContent=i.d;a.append(p)}
+    list.append(a);
+  });
+}
+$("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render()});
+render();
+</script>
+</body>
+</html>

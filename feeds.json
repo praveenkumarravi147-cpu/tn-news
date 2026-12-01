@@ -1,0 +1,25 @@
+{
+  "en": {
+    "tamilnadu": [
+      {"name": "The Hindu", "url": "https://www.thehindu.com/news/national/tamil-nadu/feeder/default.rss"},
+      {"name": "Times of India", "url": "https://timesofindia.indiatimes.com/rssfeeds/2950623.cms"},
+      {"name": "Google News", "google": true, "url": "https://news.google.com/rss/search?q=Tamil+Nadu+when:1d&hl=en-IN&gl=IN&ceid=IN:en"}
+    ],
+    "india": [
+      {"name": "The Hindu", "url": "https://www.thehindu.com/news/national/feeder/default.rss"},
+      {"name": "Indian Express", "url": "https://indianexpress.com/section/india/feed/"},
+      {"name": "NDTV", "url": "https://feeds.feedburner.com/ndtvnews-india-news"},
+      {"name": "Google News", "google": true, "url": "https://news.google.com/rss/headlines/section/geo/India?hl=en-IN&gl=IN&ceid=IN:en"}
+    ]
+  },
+  "ta": {
+    "tamilnadu": [
+      {"name": "Google News", "google": true, "url": "https://news.google.com/rss/search?q=தமிழ்நாடு+when:1d&hl=ta&gl=IN&ceid=IN:ta"},
+      {"name": "Google News", "google": true, "url": "https://news.google.com/rss/search?q=சென்னை+when:1d&hl=ta&gl=IN&ceid=IN:ta"}
+    ],
+    "india": [
+      {"name": "BBC Tamil", "url": "https://feeds.bbci.co.uk/tamil/rss.xml"},
+      {"name": "Google News", "google": true, "url": "https://news.google.com/rss/search?q=இந்தியா+when:1d&hl=ta&gl=IN&ceid=IN:ta"}
+    ]
+  }
+}
