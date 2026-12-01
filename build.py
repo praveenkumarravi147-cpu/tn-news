@@ -8,7 +8,7 @@ import feedparser
 socket.setdefaulttimeout(20)
 ROOT = Path(__file__).parent
 CFG = json.loads((ROOT / "feeds.json").read_text("utf-8"))
-MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 70, 8, 3
+MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 100, 10, 3
 
 
 def clean(text, limit=220):
@@ -70,6 +70,7 @@ def main():
     out = ROOT / "public"
     out.mkdir(exist_ok=True)
     (out / "index.html").write_text(page, "utf-8")
+    (out / "data.json").write_text(json.dumps(data, ensure_ascii=False), "utf-8")
     print("Built", sum(len(v) for l in CFG for v in data[l].values()), "items")
 
 
