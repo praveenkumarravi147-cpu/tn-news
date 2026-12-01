@@ -8,7 +8,7 @@ import feedparser
 socket.setdefaulttimeout(20)
 ROOT = Path(__file__).parent
 CFG = json.loads((ROOT / "feeds.json").read_text("utf-8"))
-MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 40, 12, 3
+MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 70, 8, 3
 
 
 def clean(text, limit=220):
