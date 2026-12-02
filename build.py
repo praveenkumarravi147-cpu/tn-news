@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch RSS -> merge Tamil+English -> AI translate/overview/Mains notes (Gemini free tier) -> static site."""
-import calendar, hashlib, html, json, os, re, socket, time, urllib.request
+import urllib.error, calendar, hashlib, html, json, os, re, socket, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote, urlencode
@@ -12,7 +12,7 @@ CFG = json.loads((ROOT / "feeds.json").read_text("utf-8"))
 MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 50, 10, 3
 MAX_NEW, BATCH = 60, 10            # AI: new items per run, items per request
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
-KEY = os.environ.get("GEMINI_API_KEY", "")
+KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip("\"'").strip()
 CACHE = ROOT / ".cache" / "analysis2.json"
 FIELDS = ("te", "tt", "oe", "ot", "gs", "kp", "tn", "q", "cat", "bg", "kf")
 
@@ -26,7 +26,7 @@ EXTRA = {"analysis": [
     {"name": "The Hindu Editorial", "url": "https://www.thehindu.com/opinion/editorial/feeder/default.rss"},
     {"name": "The Hindu Op-Ed", "url": "https://www.thehindu.com/opinion/op-ed/feeder/default.rss"},
     {"name": "The Hindu Lead", "url": "https://www.thehindu.com/opinion/lead/feeder/default.rss"},
-    {"name": "Indian Express Explained", "url": "https://indianexpress.com/section/explained/feed/"},
+    gn("site:indianexpress.com explained"),
     gn("site:pib.gov.in"),
 ]}
 
@@ -139,8 +139,11 @@ def ask(items):
     req = urllib.request.Request(
         f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent", body,
         {"Content-Type": "application/json", "x-goog-api-key": KEY})
-    with urllib.request.urlopen(req, timeout=150) as r:
-        txt = json.load(r)["candidates"][0]["content"]["parts"][0]["text"]
+    try:
+        with urllib.request.urlopen(req, timeout=150) as r:
+            txt = json.load(r)["candidates"][0]["content"]["parts"][0]["text"]
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"HTTP {e.code} (model={MODEL}, key_len={len(KEY)}): " + e.read().decode("utf-8", "ignore")[:400])
     return json.loads(re.sub(r"^```(?:json)?|```$", "", txt.strip()).strip())
 
 
