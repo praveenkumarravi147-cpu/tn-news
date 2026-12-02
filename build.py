@@ -10,11 +10,11 @@ socket.setdefaulttimeout(25)
 ROOT = Path(__file__).parent
 CFG = json.loads((ROOT / "feeds.json").read_text("utf-8"))
 MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 50, 10, 3
-MAX_NEW, BATCH = 60, 6            # AI: new items per run, items per request
+MAX_NEW, BATCH = 60, 5            # AI: new items per run, items per request
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip("\"'").strip()
 CACHE = ROOT / ".cache" / "analysis2.json"
-FIELDS = ("te", "tt", "oe", "ot", "gs", "kp", "tn", "q", "cat", "bg", "kf")
+FIELDS = ("te", "tt", "oe", "ot", "gs", "kp", "tn", "q", "cat", "bg", "kf", "dt", "dtt")
 
 
 def gn(q):
@@ -87,6 +87,8 @@ PROMPT = """You are a current-affairs analyst for a UPSC/TNPSC Mains aspirant. F
 "cat": exactly ONE of [""" + CATS + """],
 "oe": English Mains overview, 4-5 sentences (what happened, who, where, why it matters),
 "ot": the same overview in Tamil,
+"dt": array of exactly 3 English paragraphs (2-3 sentences each): (1) what happened and the key details, (2) who/what is involved, with the dates, numbers and places mentioned, and the background, (3) impact, issues raised and what to watch next,
+"dtt": the same 3 paragraphs in Tamil,
 "bg": 2 sentences of well-established background,
 "kf": up to 4 short key facts useful for Prelims (names, places, schemes, numbers that appear in the item),
 "gs": up to 2 strings like "GS2 · Polity & Governance",
@@ -110,7 +112,7 @@ def page_text(url):
             raw = r.read(600000).decode("utf-8", "ignore")
         raw = re.sub(r"(?is)<(script|style|nav|footer|header)[^>]*>.*?</\1>", "", raw)
         paras = [clean(p, 600) for p in re.findall(r"(?is)<p[^>]*>(.*?)</p>", raw)]
-        return " ".join(p for p in paras if len(p) > 60)[:2500]
+        return " ".join(p for p in paras if len(p) > 60)[:4000]
     except Exception:
         return ""
 
@@ -167,7 +169,7 @@ def ask(items):
 
 
 def enrich(data, cache):
-    todo = sorted((i for s in data.values() for i in s if i["id"] not in cache), key=lambda i: -i["ts"])[:MAX_NEW]
+    todo = sorted((i for s in data.values() for i in s if "dt" not in cache.get(i["id"], {})), key=lambda i: -i["ts"])[:MAX_NEW]
     print("AI: new items to analyse =", len(todo))
     for k in range(0, len(todo), BATCH):
         batch = todo[k:k + BATCH]
