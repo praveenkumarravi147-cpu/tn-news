@@ -3,18 +3,18 @@
 import calendar, hashlib, html, json, os, re, socket, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 import feedparser
 
 socket.setdefaulttimeout(25)
 ROOT = Path(__file__).parent
 CFG = json.loads((ROOT / "feeds.json").read_text("utf-8"))
 MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 50, 10, 3
-MAX_NEW, BATCH = 100, 20            # AI: new items per run, items per request
+MAX_NEW, BATCH = 60, 10            # AI: new items per run, items per request
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 KEY = os.environ.get("GEMINI_API_KEY", "")
-CACHE = ROOT / ".cache" / "analysis.json"
-FIELDS = ("te", "tt", "oe", "ot", "gs", "kp", "tn", "q")
+CACHE = ROOT / ".cache" / "analysis2.json"
+FIELDS = ("te", "tt", "oe", "ot", "gs", "kp", "tn", "q", "cat", "bg", "kf")
 
 
 def gn(q):
@@ -80,20 +80,60 @@ def build_section(feeds):
     return out[:MAX_ITEMS]
 
 
-PROMPT = """You help a UPSC/TNPSC Mains aspirant. For EACH news item in the JSON list below return one object:
-{"i": same id, "te": English headline, "tt": Tamil headline, "oe": English overview (2-3 sentences), "ot": same overview in Tamil,
-"gs": up to 2 strings like "GS2 · Polity & Governance", "kp": 3 short English points for Mains (issue, significance, way forward/implication),
-"tn": ONE English sentence on the Tamil Nadu angle, or "" if there is none,
-"q": one possible Mains question in English}.
-Rules: translate faithfully (a Tamil headline gets its English translation and vice versa). Use only facts present in the title/snippet for the overview;
-never invent numbers, names or quotes; if little information is given, say details are limited. Background in "kp" must be well-established facts.
+CATS = ("Polity & Governance | Economy | Environment & Ecology | Science & Tech | International Relations | "
+        "Security & Defence | Social Issues | Schemes & Policies | Tamil Nadu | History & Culture | Awards & Persons | Sports | Miscellaneous")
+PROMPT = """You are a current-affairs analyst for a UPSC/TNPSC Mains aspirant. For EACH item in the JSON list below return one object:
+{"i": same id, "te": English headline, "tt": Tamil headline,
+"cat": exactly ONE of [""" + CATS + """],
+"oe": English Mains overview, 4-5 sentences (what happened, who, where, why it matters),
+"ot": the same overview in Tamil,
+"bg": 2 sentences of well-established background,
+"kf": up to 4 short key facts useful for Prelims (names, places, schemes, numbers that appear in the item),
+"gs": up to 2 strings like "GS2 · Polity & Governance",
+"kp": 3 short English Mains points (issue, significance, way forward),
+"tn": ONE English sentence on the Tamil Nadu angle, or "" if none,
+"q": one possible Mains question in English,
+"img": exact English Wikipedia article title of ONE place, person, organisation or scheme named in the item that would illustrate it, or ""}.
+Rules: write in your OWN words (never copy sentences from "text"); translate headlines faithfully; use only facts present in title/snippet/text for what happened;
+never invent numbers, names or quotes; if little information is given say details are limited. Background must be well-established facts only.
 Return ONLY a JSON array.
 ITEMS:
 """
 
 
+def page_text(url):
+    if "news.google.com" in url:
+        return ""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            raw = r.read(600000).decode("utf-8", "ignore")
+        raw = re.sub(r"(?is)<(script|style|nav|footer|header)[^>]*>.*?</\1>", "", raw)
+        paras = [clean(p, 600) for p in re.findall(r"(?is)<p[^>]*>(.*?)</p>", raw)]
+        return " ".join(p for p in paras if len(p) > 60)[:2500]
+    except Exception:
+        return ""
+
+
+def wiki_image(term):
+    if not term:
+        return None
+    try:
+        q = urlencode({"action": "query", "generator": "search", "gsrsearch": term, "gsrlimit": 1, "prop": "pageimages|info",
+                       "piprop": "thumbnail", "pithumbsize": 640, "inprop": "url", "format": "json"})
+        req = urllib.request.Request("https://en.wikipedia.org/w/api.php?" + q,
+                                     headers={"User-Agent": "tn-news-study-site/1.0"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            for p in json.load(r).get("query", {}).get("pages", {}).values():
+                if p.get("thumbnail"):
+                    return [p["thumbnail"]["source"], p.get("fullurl", "")]
+    except Exception:
+        pass
+    return None
+
+
 def ask(items):
-    rows = [{"i": i["id"], "title": i["t"], "snippet": i["d"], "source": i["s"]} for i in items]
+    rows = [{"i": i["id"], "title": i["t"], "snippet": i["d"], "source": i["s"], "text": i.get("x", "")} for i in items]
     body = json.dumps({"contents": [{"parts": [{"text": PROMPT + json.dumps(rows, ensure_ascii=False)}]}],
                        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}}).encode()
     req = urllib.request.Request(
@@ -108,10 +148,18 @@ def enrich(data, cache):
     todo = sorted((i for s in data.values() for i in s if i["id"] not in cache), key=lambda i: -i["ts"])[:MAX_NEW]
     print("AI: new items to analyse =", len(todo))
     for k in range(0, len(todo), BATCH):
+        batch = todo[k:k + BATCH]
+        with ThreadPoolExecutor(8) as ex:
+            for i, t in zip(batch, ex.map(lambda i: page_text(i["u"]), batch)):
+                i["x"] = t
         try:
-            for r in ask(todo[k:k + BATCH]):
+            for r in ask(batch):
                 if isinstance(r, dict) and r.get("i"):
-                    cache[r["i"]] = {f: r[f] for f in FIELDS if f in r}
+                    e = {f: r[f] for f in FIELDS if f in r}
+                    im = wiki_image(r.get("img"))
+                    if im:
+                        e["im"] = im
+                    cache[r["i"]] = e
         except Exception as ex:
             print("AI stopped:", ex)
             break
@@ -134,6 +182,7 @@ def main():
     live = {i["id"] for s in data.values() for i in s}
     for s in data.values():
         for i in s:
+            i.pop("x", None)
             i.update(cache.get(i["id"], {}))
     CACHE.parent.mkdir(exist_ok=True)
     CACHE.write_text(json.dumps({k: v for k, v in cache.items() if k in live}, ensure_ascii=False), "utf-8")

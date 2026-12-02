@@ -39,6 +39,9 @@ li.tn{background:linear-gradient(90deg,var(--hi),transparent 70%);box-shadow:ins
 .tag.g{color:var(--gold)}.tag.n{background:#c0392b;color:#fff}.tag.t{background:var(--gold);color:#111}
 mark{background:var(--hi);color:var(--gold);border-radius:3px;padding:0 2px;font-weight:600}
 .src{align-self:flex-start;font-size:.7rem;color:var(--gold);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:3px 7px;white-space:nowrap}
+.th{width:68px;height:68px;border-radius:10px;object-fit:cover;flex:none;background:var(--sf2)}.cats{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.cats button{border:1px solid var(--line);border-radius:99px;white-space:nowrap;font-size:.74rem;padding:4px 11px;color:var(--mute)}.cats button[aria-pressed=true]{background:var(--sf2);color:var(--gold);border-color:var(--gold)}
+li.gh{counter-increment:none;cursor:default;background:var(--sf2);color:var(--gold);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:7px 14px}li.gh::before{content:none}
+.hero{width:100%;max-height:230px;object-fit:cover;border-radius:14px;margin-top:12px;background:var(--sf2)}.cr{font-size:.65rem;color:var(--mute);margin:3px 0 0}.cr a{color:var(--mute)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 footer{text-align:center;color:var(--mute);font-size:.72rem;padding:20px 0}
 #sheet{position:fixed;inset:0;z-index:20;display:none}
@@ -66,6 +69,7 @@ footer{text-align:center;color:var(--mute);font-size:.72rem;padding:20px 0}
     <div style="display:flex;gap:8px;align-items:center"><button class="chip" id="rf"></button><div class="seg" id="lg"></div></div>
   </header>
   <div class="tabs" id="tabs"></div>
+  <div class="cats" id="days"></div><div class="cats" id="cats"></div>
   <div class="tools"><input id="q" type="search"><button class="chip" id="tnb"></button></div>
   <div id="cnt"></div>
   <ol id="list"></ol>
@@ -88,11 +92,15 @@ const UI={
   note:"கண்ணோட்டம் மற்றும் மெயின்ஸ் குறிப்புகள் தலைப்பு/சுருக்கத்திலிருந்து AI மூலம் உருவாக்கப்பட்டவை. அசல் மூலத்தில் சரிபார்க்கவும்.",
   foot:"தலைப்புகள் அசல் வெளியீட்டாளர்களின் இணைப்புகளுடன் உள்ளன. ஒவ்வொரு நிமிடமும் புதிய செய்திகள் சரிபார்க்கப்படும்."}
 };
-const SECS=["tamilnadu","india","analysis"];
+const UX={en:{daily:"Daily",bg:"Background",kf:"Key facts · Prelims",all:"All",img:"Image"},ta:{daily:"தினசரி",bg:"பின்னணி",kf:"முக்கிய தகவல்கள் · Prelims",all:"அனைத்தும்",img:"படம்"}};
+Object.assign(UI.en,UX.en);Object.assign(UI.ta,UX.ta);
+const SECS=["daily","tamilnadu","india","analysis"];
+const dayKey=ts=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata"}).format(new Date(ts*1000));
+function dailyAll(){const m=new Map();Object.values(D.items||{}).forEach(a=>a.forEach(i=>{if(!m.has(i.id))m.set(i.id,i)}));return[...m.values()].sort((a,b)=>b.ts-a.ts)}
 const TN_SRC="\\b(?:tamil\\s?nadu|tamilnadu|tamil|chennai|madras|madurai|coimbatore|trichy|tiruchi|tiruchirappalli|salem|vellore|tirunelveli|thanjavur|erode|tiruppur|tirupur|kanniyakumari|kanyakumari|rameswaram|pamban|cauvery|mettur|kudankulam|tnpsc|dravidian|dmk|aiadmk|tvk|stalin|udhayanidhi|periyar|annadurai|kamaraj|jayalalithaa|karunanidhi|keezhadi|jallikattu|nilgiris|ooty|hosur|sivaganga|pudukkottai|cuddalore|nagapattinam|krishnagiri|dharmapuri|tenkasi|thoothukudi|tuticorin|kodaikanal|mahabalipuram|sivakasi|chidambaram|kancheepuram|kanchipuram|tiruvannamalai)\\b|தமிழ்நாடு|தமிழகம்|தமிழக|தமிழ்|சென்னை|மதுரை|கோவை|கோயம்புத்தூர்|திருச்சி|சேலம்|வேலூர்|திருநெல்வேலி|தஞ்சை|தஞ்சாவூர்|ஈரோடு|திருப்பூர்|கன்னியாகுமரி|ராமேஸ்வரம்|காவிரி|மேட்டூர்|கூடங்குளம்|டிஎன்பிஎஸ்சி|திமுக|அதிமுக|தவெக|ஸ்டாலின்|உதயநிதி|பெரியார்|அண்ணா|காமராஜர்|ஜெயலலிதா|கருணாநிதி|கீழடி|ஜல்லிக்கட்டு|நீலகிரி|ஊட்டி|ஓசூர்|தூத்துக்குடி|கொடைக்கானல்|மகாபலிபுரம்|சிவகாசி|சிதம்பரம்|காஞ்சிபுரம்|திருவண்ணாமலை";
 const TN_T=new RegExp(TN_SRC,"i"),TN_G=new RegExp("("+TN_SRC+")","gi");
 const st={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let lang=st.get("lang","en"),sec=st.get("sec","tamilnadu"),tnOnly=st.get("tnonly","0")==="1",q="",cur=[],idx=-1,isOpen=false;
+let lang=st.get("lang","en"),sec=st.get("sec","daily"),tnOnly=st.get("tnonly","0")==="1",q="",cat="",dayS="",cur=[],idx=-1,isOpen=false;
 const $=id=>document.getElementById(id);
 const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ttl=(i,l)=>i.l===l?i.t:((l==="ta"?i.tt:i.te)||i.t);
@@ -118,24 +126,39 @@ function render(){
   const lg=$("lg");lg.replaceChildren(btn("EN",lang==="en",()=>{lang="en";st.set("lang","en");render()}),btn("தமிழ்",lang==="ta",()=>{lang="ta";st.set("lang","ta");render()}));
   const tabs=$("tabs");tabs.replaceChildren();
   SECS.forEach(s=>tabs.append(btn(u[s],s===sec,()=>{sec=s;st.set("sec",s);render()})));
-  const all=(D.items&&D.items[sec])||[];
-  const hay=i=>(i.t+" "+(i.te||"")+" "+(i.tt||"")+" "+i.s+" "+(i.gs||[]).join(" ")).toLowerCase();
-  cur=all.filter(i=>(!q||hay(i).includes(q))&&(!tnOnly||isTN(i)));
+  let all=sec==="daily"?dailyAll():((D.items&&D.items[sec])||[]);
+  const dd=$("days");dd.replaceChildren();dd.style.display=sec==="daily"?"flex":"none";
+  if(sec==="daily"){
+    const ds=[...new Set(all.map(i=>dayKey(i.ts)))].slice(0,4);if(!ds.includes(dayS))dayS=ds[0]||"";
+    ds.forEach(d=>dd.append(btn(new Intl.DateTimeFormat(lang==="ta"?"ta-IN":"en-IN",{day:"numeric",month:"short",timeZone:"Asia/Kolkata"}).format(new Date(d+"T12:00:00+05:30")),d===dayS,()=>{dayS=d;render()})));
+    all=all.filter(i=>dayKey(i.ts)===dayS);
+  }
+  const cs=[...new Set(all.map(i=>i.cat).filter(Boolean))].sort();
+  if(cat&&!cs.includes(cat))cat="";
+  const cc=$("cats");cc.replaceChildren(btn(u.all,!cat,()=>{cat="";render()}));
+  cs.forEach(c=>cc.append(btn(c,c===cat,()=>{cat=c;render()})));
+  const hay=i=>(i.t+" "+(i.te||"")+" "+(i.tt||"")+" "+i.s+" "+(i.cat||"")+" "+(i.gs||[]).join(" ")).toLowerCase();
+  cur=all.filter(i=>(!q||hay(i).includes(q))&&(!tnOnly||isTN(i))&&(!cat||i.cat===cat));
+  if(sec==="daily")cur.sort((a,b)=>(a.cat||"~").localeCompare(b.cat||"~")||b.ts-a.ts);
   $("cnt").textContent=cur.length+" "+u.count+" · ★ "+all.filter(isTN).length+" "+u.tnc;
   const list=$("list");list.replaceChildren();
   if(!cur.length){list.append(h("div","empty",u.none));return}
   const hlOn=sec!=="tamilnadu";
+  let lastC=null;
   cur.forEach((i,k)=>{
+    if(sec==="daily"&&i.cat!==lastC){lastC=i.cat;list.append(h("li","gh",i.cat||"Other"))}
     const li=h("li",isTN(i)&&hlOn?"tn":"");
     const b=h("div","b"),hd=h("div","hd");hl(hd,ttl(i,lang),hlOn);
     const m=h("div","m");
     if(Date.now()/1000-i.ts<3600)m.append(h("span","tag n","NEW"));
     if(isTN(i)&&hlOn)m.append(h("span","tag t","★ TN"));
     m.append(h("span",0,i.s+" · "+ago(i.ts)));
-    if(i.gs&&i.gs[0])m.append(h("span","tag g",i.gs[0]));
+    if(i.cat&&sec!=="daily")m.append(h("span","tag",i.cat));if(i.gs&&i.gs[0])m.append(h("span","tag g",i.gs[0]));
     b.append(hd,m);
     const a=h("a","src","↗");a.href=i.u;a.target="_blank";a.rel="noopener noreferrer";a.title=u.src+": "+i.s;a.onclick=e=>e.stopPropagation();
-    li.append(b,a);li.onclick=()=>openSheet(k);list.append(li);
+    li.append(b);
+    if(i.im){const im=h("img","th");im.src=i.im[0];im.loading="lazy";im.alt="";im.referrerPolicy="no-referrer";im.onerror=()=>im.remove();li.append(im)}
+    li.append(a);li.onclick=()=>openSheet(k);list.append(li);
   });
 }
 function openSheet(k){
@@ -149,17 +172,22 @@ function openSheet(k){
   const go=h("a","go",u.src+": "+i.s+" ↗");go.href=i.u;go.target="_blank";go.rel="noopener noreferrer";
   bar.append(cl,pv,nx,h("span","sp"),go);
   const h2=h("h2");hl(h2,ttl(i,lang),true);
-  pn.append(bar,h2);
+  pn.append(bar);
+  if(i.im){const im=h("img","hero");im.src=i.im[0];im.alt="";im.referrerPolicy="no-referrer";im.onerror=()=>im.remove();pn.append(im);
+    const cr=h("p","cr",u.img+": "),ca=h("a",0,"Wikipedia ↗");ca.href=i.im[1]||"https://en.wikipedia.org";ca.target="_blank";ca.rel="noopener noreferrer";cr.append(ca);pn.append(cr)}
+  pn.append(h2);
   const alt=ttl(i,other);
   if(alt&&alt!==ttl(i,lang))pn.append(h("p","alt",alt));
   const tags=h("div","m");
-  (i.gs||[]).forEach(g=>tags.append(h("span","tag g",g)));
+  if(i.cat)tags.append(h("span","tag t",i.cat));(i.gs||[]).forEach(g=>tags.append(h("span","tag g",g)));
   tags.append(h("span",0,i.s+" · "+ago(i.ts)));pn.append(tags);
   const o1=ovw(i,lang),o2=ovw(i,other);
   if(o1){pn.append(h("h3",0,u.ov));const p=h("p");hl(p,o1,true);pn.append(p)}
   if(o2&&o2!==o1){pn.append(h("h3",0,u.other));const p=h("p","alt");p.textContent=o2;pn.append(p)}
+  if(i.bg){pn.append(h("h3",0,u.bg));const p=h("p");hl(p,i.bg,true);pn.append(p)}
   const tt=tnText(i);
   if(tt||isTN(i)){const bx=h("div","tnb");bx.append(h("b",0,"★ "+u.tnang));const p=h("p");p.style.margin="4px 0 0";hl(p,tt||ttl(i,lang),true);bx.append(p);pn.append(bx)}
+  if(i.kf&&i.kf.length){pn.append(h("h3",0,u.kf));const ul=h("ul");i.kf.forEach(x=>{const li=h("li");hl(li,x,true);ul.append(li)});pn.append(ul)}
   if(i.kp&&i.kp.length){pn.append(h("h3",0,u.mk));const ul=h("ul");i.kp.forEach(x=>{const li=h("li");hl(li,x,true);ul.append(li)});pn.append(ul)}
   if(i.q){pn.append(h("h3",0,u.qq));pn.append(h("p",0,i.q))}
   if(!i.oe)pn.append(h("p","note",u.pend));
