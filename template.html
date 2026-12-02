@@ -27,6 +27,7 @@ button{font:inherit;font-size:.82rem;color:var(--ink);background:transparent;bor
 .seg button[aria-pressed=true],.tabs button[aria-pressed=true]{background:var(--gold);color:#111;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px}
 .st{padding:12px 10px;text-align:center}.st b{display:block;font:700 1.5rem/1.1 "Playfair Display",serif;color:var(--gold)}.st span{font-size:.7rem;color:var(--mute)}
+.ref{display:block;text-align:center;padding:9px;margin-bottom:10px;font-size:.78rem;color:var(--gold);text-decoration:none}#cats{flex-wrap:wrap;overflow:visible}
 .tabs{position:sticky;top:8px;z-index:6;display:flex;gap:6px;padding:6px;border-radius:99px;overflow-x:auto;scrollbar-width:none}
 .tabs button{border-radius:99px;white-space:nowrap}
 .tools{display:flex;gap:8px;padding:12px 0 4px}
@@ -80,6 +81,7 @@ footer{text-align:center;color:var(--mute);font-size:.72rem;padding:20px 0}
     <div class="hr"><button class="gl pill" id="rf"></button><div class="seg gl" id="lg"></div></div>
   </header>
   <div class="stats" id="stats"></div>
+  <a class="gl ref" id="ref" target="_blank" rel="noopener noreferrer" href="https://www.tnpscthervupettagam.com/downloads-category/tnpsc-daily-current-affairs"></a>
   <div class="tabs gl" id="tabs"></div>
   <div class="tools"><input class="gl" id="q" type="search"><button class="gl pill" id="tnb"></button></div>
   <div class="chips" id="days"></div><div class="chips" id="cats"></div>
@@ -108,6 +110,9 @@ const UI={
   foot:"தலைப்புகள் அசல் வெளியீட்டாளர்களின் இணைப்புகளுடன் உள்ளன. ஒவ்வொரு நிமிடமும் புதிய செய்திகள் சரிபார்க்கப்படும்."}
 };
 const SECS=["daily","tamilnadu","india","analysis"];
+const OTHER=["Entertainment","Miscellaneous"];
+Object.assign(UI.en,{sd:"Scheme / policy details",rel:"Related schemes & earlier developments",gk:"Default GK",tp:"TNPSC exam point of view",ref:"TNPSC Daily Current Affairs (reference site) ↗",note:"Overview and notes are AI-generated and can contain errors. Verify scheme details, dates and figures with official sources before using them for exams."});
+Object.assign(UI.ta,{sd:"திட்ட / கொள்கை விவரங்கள் (English)",rel:"தொடர்புடைய திட்டங்கள் & முந்தைய நிகழ்வுகள் (English)",gk:"பொது அறிவு (English)",tp:"TNPSC தேர்வு கோணம் (English)",ref:"TNPSC தினசரி நடப்பு நிகழ்வுகள் (குறிப்பு தளம்) ↗",note:"கண்ணோட்டமும் குறிப்புகளும் AI மூலம் உருவாக்கப்பட்டவை; பிழைகள் இருக்கலாம். தேர்வுக்கு முன் திட்ட விவரங்கள், தேதிகள், எண்களை அதிகாரப்பூர்வ மூலங்களில் சரிபார்க்கவும்."});
 const TN_SRC="\\b(?:tamil\\s?nadu|tamilnadu|tamil|chennai|madras|madurai|coimbatore|trichy|tiruchi|tiruchirappalli|salem|vellore|tirunelveli|thanjavur|erode|tiruppur|tirupur|kanniyakumari|kanyakumari|rameswaram|pamban|cauvery|mettur|kudankulam|tnpsc|dravidian|dmk|aiadmk|tvk|stalin|udhayanidhi|periyar|annadurai|kamaraj|jayalalithaa|karunanidhi|keezhadi|jallikattu|nilgiris|ooty|hosur|sivaganga|pudukkottai|cuddalore|nagapattinam|krishnagiri|dharmapuri|tenkasi|thoothukudi|tuticorin|kodaikanal|mahabalipuram|sivakasi|chidambaram|kancheepuram|kanchipuram|tiruvannamalai)\\b|தமிழ்நாடு|தமிழகம்|தமிழக|தமிழ்|சென்னை|மதுரை|கோவை|கோயம்புத்தூர்|திருச்சி|சேலம்|வேலூர்|திருநெல்வேலி|தஞ்சை|தஞ்சாவூர்|ஈரோடு|திருப்பூர்|கன்னியாகுமரி|ராமேஸ்வரம்|காவிரி|மேட்டூர்|கூடங்குளம்|டிஎன்பிஎஸ்சி|திமுக|அதிமுக|தவெக|ஸ்டாலின்|உதயநிதி|பெரியார்|அண்ணா|காமராஜர்|ஜெயலலிதா|கருணாநிதி|கீழடி|ஜல்லிக்கட்டு|நீலகிரி|ஊட்டி|ஓசூர்|தூத்துக்குடி|கொடைக்கானல்|மகாபலிபுரம்|சிவகாசி|சிதம்பரம்|காஞ்சிபுரம்|திருவண்ணாமலை";
 const TN_T=new RegExp(TN_SRC,"i"),TN_G=new RegExp("("+TN_SRC+")","gi");
 const st={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -136,28 +141,29 @@ function img(src,cls){const e=h("img",cls);e.src=src;e.alt="";e.loading="lazy";e
 function render(){
   const u=UI[lang];
   document.documentElement.lang=lang;
-  $("title").textContent=u.title;$("q").placeholder=u.search;$("foot").textContent=u.foot;$("rf").textContent=u.rf;
+  $("title").textContent=u.title;$("q").placeholder=u.search;$("foot").textContent=u.foot;$("ref").textContent=u.ref;$("rf").textContent=u.rf;
   $("upd").textContent=u.upd+" "+ago(D.updated)+" · "+fmtD(new Date());
   const tb=$("tnb");tb.textContent=u.tnonly;tb.setAttribute("aria-pressed",tnOnly);tb.onclick=()=>{tnOnly=!tnOnly;st.set("tnonly",tnOnly?"1":"0");render()};
   $("lg").replaceChildren(btn("EN",lang==="en",()=>{lang="en";st.set("lang","en");render()}),btn("தமிழ்",lang==="ta",()=>{lang="ta";st.set("lang","ta");render()}));
   const tabs=$("tabs");tabs.replaceChildren();
   SECS.forEach(s=>tabs.append(btn(u[s],s===sec,()=>{sec=s;st.set("sec",s);render()})));
-  const every=dailyAll(),today=dayKey(Date.now()/1000);
+  const every0=dailyAll(),every=every0.filter(i=>!OTHER.includes(i.cat)),today=dayKey(Date.now()/1000);
   const stats=$("stats");stats.replaceChildren();
   [[every.filter(i=>dayKey(i.ts)===today).length,u.today],[every.filter(isTN).length,u.tnst],[every.filter(i=>i.oe).length,u.ready]].forEach(x=>{const c=h("div","gl st");c.append(h("b",0,x[0]),h("span",0,x[1]));stats.append(c)});
-  let all=sec==="daily"?every:((D.items&&D.items[sec])||[]);
+  let all=sec==="daily"?every0:((D.items&&D.items[sec])||[]);
   const dd=$("days");dd.replaceChildren();dd.style.display=sec==="daily"?"flex":"none";
   if(sec==="daily"){
     const ds=[...new Set(all.map(i=>dayKey(i.ts)))].slice(0,4);if(!ds.includes(dayS))dayS=ds[0]||"";
     ds.forEach(d=>dd.append(btn(fmtD(new Date(d+"T12:00:00+05:30")),d===dayS,()=>{dayS=d;render()})));
     all=all.filter(i=>dayKey(i.ts)===dayS);
   }
-  const cs=[...new Set(all.map(i=>i.cat).filter(Boolean))].sort();
+  const cs=[...new Set(all.map(i=>i.cat).filter(Boolean))].sort((a,b)=>OTHER.includes(a)-OTHER.includes(b)||a.localeCompare(b));
   if(cat&&!cs.includes(cat))cat="";
-  const cc=$("cats");cc.replaceChildren(btn(u.all+" "+all.length,!cat,()=>{cat="";render()}));
+  const study=all.filter(i=>!OTHER.includes(i.cat));
+  const cc=$("cats");cc.replaceChildren(btn(u.all+" "+study.length,!cat,()=>{cat="";render()}));
   cs.forEach(c=>cc.append(btn(c+" "+all.filter(i=>i.cat===c).length,c===cat,()=>{cat=c;render()})));
   const hay=i=>(i.t+" "+(i.te||"")+" "+(i.tt||"")+" "+i.s+" "+(i.cat||"")+" "+(i.gs||[]).join(" ")).toLowerCase();
-  cur=all.filter(i=>(!q||hay(i).includes(q))&&(!tnOnly||isTN(i))&&(!cat||i.cat===cat));
+  cur=all.filter(i=>(!q||hay(i).includes(q))&&(!tnOnly||isTN(i))&&(cat?i.cat===cat:!OTHER.includes(i.cat)));
   if(sec==="daily")cur.sort((a,b)=>(a.cat||"~").localeCompare(b.cat||"~")||b.ts-a.ts);
   $("cnt").textContent=cur.length+" "+u.count+" · ★ "+all.filter(isTN).length+" "+u.tnc;
   const showTop=!q&&!tnOnly&&!cat&&cur.length>3;
@@ -213,10 +219,14 @@ function openSheet(k,keep){
   tags.append(h("span",0,i.s+" · "+ago(i.ts)));pn.append(tags);
   const o=ovw(i,sl);if(o)card(pn,u.ov,paras([o]));
   const dt=dtl(i,sl);if(dt.length)card(pn,u.det,paras(dt));
+  if(i.sd&&i.sd.length)card(pn,u.sd,bullets(i.sd));
   const tt=tnText(i);
   if(tt||isTN(i))card(pn,"★ "+u.tnang,paras([tt||ttl(i,sl)]),"tnb");
   if(i.bg)card(pn,u.bg,paras([i.bg]));
+  if(i.rel&&i.rel.length)card(pn,u.rel,bullets(i.rel));
   if(i.kf&&i.kf.length)card(pn,u.kf,bullets(i.kf));
+  if(i.gk&&i.gk.length)card(pn,u.gk,bullets(i.gk));
+  if(i.tp&&i.tp.length)card(pn,u.tp,bullets(i.tp));
   if(i.kp&&i.kp.length)card(pn,u.mk,bullets(i.kp));
   if(i.q)card(pn,u.qq,paras([i.q]));
   if(!i.oe)pn.append(h("p","note",u.pend));

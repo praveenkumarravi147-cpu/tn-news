@@ -10,11 +10,11 @@ socket.setdefaulttimeout(25)
 ROOT = Path(__file__).parent
 CFG = json.loads((ROOT / "feeds.json").read_text("utf-8"))
 MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 50, 10, 3
-MAX_NEW, BATCH = 60, 5            # AI: new items per run, items per request
+MAX_NEW, BATCH = 60, 4            # AI: new items per run, items per request
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip("\"'").strip()
 CACHE = ROOT / ".cache" / "analysis2.json"
-FIELDS = ("te", "tt", "oe", "ot", "gs", "kp", "tn", "q", "cat", "bg", "kf", "dt", "dtt")
+FIELDS = ("te", "tt", "oe", "ot", "gs", "kp", "tn", "q", "cat", "bg", "kf", "dt", "dtt", "sd", "rel", "gk", "tp")
 
 
 def gn(q):
@@ -81,7 +81,7 @@ def build_section(feeds):
 
 
 CATS = ("Polity & Governance | Economy | Environment & Ecology | Science & Tech | International Relations | "
-        "Security & Defence | Social Issues | Schemes & Policies | Tamil Nadu | History & Culture | Awards & Persons | Sports | Miscellaneous")
+        "Security & Defence | Social Issues | Schemes & Policies | Tamil Nadu | History & Culture | Awards & Persons | Sports | Entertainment | Miscellaneous")
 PROMPT = """You are a current-affairs analyst for a UPSC/TNPSC Mains aspirant. For EACH item in the JSON list below return one object:
 {"i": same id, "te": English headline, "tt": Tamil headline,
 "cat": exactly ONE of [""" + CATS + """],
@@ -95,9 +95,14 @@ PROMPT = """You are a current-affairs analyst for a UPSC/TNPSC Mains aspirant. F
 "kp": 3 short English Mains points (issue, significance, way forward),
 "tn": ONE English sentence on the Tamil Nadu angle, or "" if none,
 "q": one possible Mains question in English,
+"sd": ONLY if the item names a scheme, policy, law, mission, committee or institution: up to 6 short English strings giving its details (launch year/date, objective, nodal ministry/department, beneficiaries, funding/outlay, key features); otherwise [],
+"rel": up to 5 strings "Name (year) - one line" for earlier or linked schemes, laws, events or reports connected to this item (include Tamil Nadu ones where relevant); otherwise [],
+"gk": up to 4 static GK facts linked to the topic (articles, acts, places, institutions, firsts, records) useful for TNPSC,
+"tp": 3-4 short English bullets on the TNPSC exam point of view: relevant paper/unit (Group 1/2/4 General Studies, Tamil Nadu administration, Tamil society and culture, current events), likely question types, and what to memorise,
 "img": exact English Wikipedia article title of ONE place, person, organisation or scheme named in the item that would illustrate it, or ""}.
+Category rule: use "Entertainment" for film/TV/music/celebrity news and "Miscellaneous" for anything with no value for UPSC/TNPSC preparation (routine crime, accidents, local events, routine match reports, gossip); give a syllabus category only to study-relevant news.
 Rules: write in your OWN words (never copy sentences from "text"); translate headlines faithfully; use only facts present in title/snippet/text for what happened;
-never invent numbers, names or quotes; if little information is given say details are limited. Background must be well-established facts only.
+never invent numbers, names or quotes; if little information is given say details are limited. Background, sd, rel and gk must be well-established facts only; omit anything you are unsure of and never guess dates, amounts or names.
 Return ONLY a JSON array.
 ITEMS:
 """
@@ -169,7 +174,7 @@ def ask(items):
 
 
 def enrich(data, cache):
-    todo = sorted((i for s in data.values() for i in s if "dt" not in cache.get(i["id"], {})), key=lambda i: -i["ts"])[:MAX_NEW]
+    todo = sorted((i for s in data.values() for i in s if "tp" not in cache.get(i["id"], {})), key=lambda i: -i["ts"])[:MAX_NEW]
     print("AI: new items to analyse =", len(todo))
     for k in range(0, len(todo), BATCH):
         batch = todo[k:k + BATCH]
