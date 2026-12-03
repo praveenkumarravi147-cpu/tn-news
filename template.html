@@ -110,7 +110,7 @@ const UI={
  en:{title:"TN Current Affairs",daily:"Daily",tamilnadu:"Tamil Nadu",india:"India",analysis:"Editorials",search:"Search news…",
   upd:"Updated",none:"No stories found.",rf:"↻ Refresh",tnonly:"★ Tamil Nadu only",src:"Source",all:"All",img:"Image",saved:"☆ Saved",unsaved:"★ Saved",
   ov:"Overview",det:"Full detail",sd:"Scheme / policy details",rel:"Previous & related news",gk:"Related GK",fc:"Fact check",bg:"Background",tnang:"Tamil Nadu angle",research:"ChatGPT research for this specific news (live web results)",
-  pend:"Detailed notes will appear after the next update.",
+  pend:"OpenAI study notes appear after a successful research run. Failed requests are queued for a later retry.",
   note:"Notes are AI-generated from the news text and general knowledge and can contain errors. Verify dates, figures and scheme details with official sources.",
   foot:"Checks for new stories every minute."},
  ta:{title:"தமிழ்நாடு நடப்பு நிகழ்வுகள்",daily:"தினசரி",tamilnadu:"தமிழ்நாடு",india:"இந்தியா",analysis:"தலையங்கம்",search:"செய்திகளைத் தேடுங்கள்…",
@@ -230,7 +230,13 @@ function researchCard(pn,i,title){
     card(pn,title,wrap,"research");
   } else {
     const wrap=h("div");
-    const msg=h("p",0,"Live web research is not saved for this story yet. The next successful GitHub Actions build will try to research it. You can also open ChatGPT now with a prompt tailored to this exact article.");
+    let message="This story is waiting for its OpenAI web-research attempt. The queue processes one story per build and saves successful results.";
+    if(i.research_status==="free_mode") message="₹0 free mode is active: automatic OpenAI API calls are disabled to prevent charges. Use the ChatGPT button below to research this exact article in your ChatGPT account; no API credits are used by that link.";
+    else if(i.research_status==="blocked_billing") message="OpenAI reported that this API account has no available credits. To protect your ₹0 budget, automatic attempts are paused for 7 days; add eligible free API credits if available, or use the ChatGPT button below without an API call.";
+    else if(i.research_status==="blocked_config") message="OpenAI rejected the API key or project configuration. Check the OPENAI_API_KEY secret and project access; the portal will retry later.";
+    else if(i.research_status==="retry_wait") message="The last OpenAI attempt failed temporarily. This story is saved in the retry queue and will be attempted again after its backoff period.";
+    else message="No saved OpenAI research is available yet. The next scheduled build will try one story at a time. You can open ChatGPT now with a prompt tailored to this exact article.";
+    const msg=h("p",0,message);
     const ask=h("a",0,"✳ Research this exact news in ChatGPT now ↗");
     ask.href="https://chatgpt.com/?q="+encodeURIComponent(chatPrompt(i));
     ask.target="_blank";ask.rel="noopener noreferrer";
