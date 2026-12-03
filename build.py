@@ -9,11 +9,11 @@ import feedparser
 socket.setdefaulttimeout(25)
 ROOT = Path(__file__).parent
 CFG = json.loads((ROOT / "feeds.json").read_text("utf-8"))
-MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 50, 10, 3
-MAX_NEW, BATCH = 60, 4            # AI: new items per run, items per request
+MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 80, 15, 4
+MAX_NEW, BATCH = 80, 2            # Detailed AI notes; smaller batches preserve output completeness
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip("\"'").strip()
-CACHE = ROOT / ".cache" / "analysis2.json"
+CACHE = ROOT / ".cache" / "analysis3_detailed.json"
 FIELDS = ("te", "tt", "oe", "ot", "tn", "cat", "bg", "dt", "dtt", "sd", "rel", "gk", "fc")
 
 
@@ -82,37 +82,37 @@ def build_section(feeds):
 
 CATS = ("Polity & Governance | Economy | Environment & Ecology | Science & Tech | International Relations | "
         "Security & Defence | Social Issues | Schemes & Policies | Tamil Nadu | History & Culture | Awards & Persons | Sports | Entertainment | Miscellaneous")
-PROMPT = """You are a careful current-affairs analyst writing detailed, accurate study notes for a UPSC/TNPSC aspirant. For EACH item in the JSON list below return one object:
-{"i": same id, "te": English headline, "tt": Tamil headline,
+PROMPT = """You are a rigorous UPSC and TNPSC current-affairs researcher and teacher. Analyse EVERY supplied news item separately. Produce comprehensive, exam-oriented notes, not a brief summary. Use only facts supported by the headline, snippet and fetched article text for the current event. Clearly label established static background separately from claims in the current report. Never invent facts. If article text is unavailable or insufficient, explicitly say so and do not pretend the story has been fully verified.
+Return one JSON object per item with this exact schema:
+{"i": same id, "te": accurate English headline, "tt": faithful Tamil headline,
 "cat": exactly ONE of [""" + CATS + """],
-"oe": English overview, 3-4 sentences,
-"ot": the same overview in Tamil,
-"dt": array of exactly 4 English paragraphs (3-4 sentences each): (1) what happened, (2) key details - people, places, dates, numbers, (3) background and the earlier developments leading to it, (4) significance, reactions and what happens next,
-"dtt": the same 4 paragraphs in Tamil,
-"sd": ONLY if the item names a scheme, policy, law, mission, committee or institution: up to 6 short English strings with its details (launch year, objective, nodal ministry/department, beneficiaries, funding, key features); otherwise [],
-"rel": up to 6 strings "Name (year) - what it was and how it links to this item" covering recent and earlier related news, schemes, laws, reports and events (include Tamil Nadu ones where relevant),
-"gk": up to 6 related static GK facts (people, places, institutions, acts, firsts, records),
-"bg": 2 sentences of well-established background,
-"fc": 2-3 short English bullets cross-checking the item: which statements are well-established, which details (numbers, dates, names) should be verified at official sources, and commonly confused facts,
-"tn": ONE English sentence on the Tamil Nadu angle, or "" if none,
-"img": exact English Wikipedia article title of ONE place, person, organisation or scheme named in the item that would illustrate it, or ""}.
-Category rule: use "Entertainment" for film/TV/music/celebrity news and "Miscellaneous" for anything with no value for UPSC/TNPSC preparation (routine crime, accidents, local events, routine match reports, gossip); give a syllabus category only to study-relevant news.
-Rules: cross-check before writing - the headline, snippet and text must agree, and state as fact only what they say. Write in your OWN words (never copy sentences from "text"); translate faithfully; never invent numbers, names or quotes; if little information is given, say details are limited. sd, rel, gk, bg and fc must be well-established facts only - omit anything you are unsure of and never guess dates, amounts or names.
-Return ONLY a JSON array.
+"oe": English overview of 5-7 informative sentences, "ot": complete Tamil translation of the overview,
+"dt": array of 8 substantial English paragraphs, in this order: (1) precise event summary and what changed, (2) chronology with dates and sequence, (3) people/ministries/organisations/places involved and their roles, (4) all important figures, provisions, targets, deadlines and geography stated in the source, (5) background and historical/constitutional/scientific/economic context, (6) causes and drivers, (7) impact on India and relevant sectors/groups, (8) significance, criticism/concerns, implementation challenges and likely next steps. Each paragraph should normally contain 4-6 sentences; do not pad when source information is limited.
+"dtt": full Tamil translation of all 8 paragraphs, preserving names, dates and figures,
+"sd": array of up to 10 detailed strings for every named scheme/policy/law/mission/committee/institution: full name and abbreviation, launch/enactment year (only if certain), objective, ministry/department, legal basis, beneficiaries, eligibility, funding/cost (only if supported/known), implementation, key features and latest change. If none, [],
+"rel": array of up to 10 entries. Each entry: "Name (year/date) — what happened, key facts, and the precise connection to this story". Include relevant previous developments, Supreme Court judgments, Acts, constitutional provisions, government reports, international agreements and Tamil Nadu precedents/current developments. Do not fabricate recent stories; distinguish historical/static links from current news,
+"gk": array of 12-15 useful static-GK entries for competitive exams, each with a clear fact and its exam relevance. Cover relevant geography, rivers/tributaries, districts, ports, institutions/headquarters, constitutional articles/schedules, Acts, historical events/dates, personalities, science/technology concepts, biodiversity/protected areas, economy and reports as appropriate. Include Tamil Nadu-specific static GK wherever there is a meaningful connection. Do not force irrelevant facts; no uncertain facts,
+"bg": 4-6 sentences of reliable background explaining the wider issue,
+"fc": array of 4-6 fact-check / exam-caution entries: what the source establishes, what needs official verification, likely misleading interpretations, distinction between proposal/approval/notification/implementation, and common exam traps,
+"tn": 3-5 substantial English sentences explaining the Tamil Nadu angle. Explain direct impact, state government/department role, relevant districts/industries/communities, state schemes/institutions/history and TNPSC relevance. If no genuine connection, say "No direct Tamil Nadu-specific angle identified" rather than inventing one,
+"img": exact English Wikipedia article title of ONE named person/place/organisation/scheme to illustrate it, or ""}.
+
+Tamil Nadu coverage rule: Always investigate whether the issue has a genuine Tamil Nadu connection, even for national/international stories (federal relations, funding, agriculture, fisheries, environment, education, health, industry, transport, language, culture, disaster management). State clearly when there is no direct connection.
+Exam focus: prioritise UPSC Prelims facts, Mains dimensions, and TNPSC Group I/II/IV useful facts. Define technical terms and abbreviations on first use. Preserve exact dates/numbers only when supplied or reliably established. For facts outside the article, use stable, widely established knowledge and phrase cautiously; do not claim it is a new development.
+Category rule: use "Entertainment" for film/TV/music/celebrity news and "Miscellaneous" only when genuinely irrelevant to competitive exams. Do not discard such news; still accurately summarise it. Routine crime/accidents can be Miscellaneous unless there is a significant policy, legal, governance or social-issue angle.
+Return ONLY a valid JSON array. No markdown fences or commentary. Ensure every item has every schema key, even if an array is empty.
 ITEMS:
 """
 
 
 def page_text(url):
-    if "news.google.com" in url:
-        return ""
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=15) as r:
             raw = r.read(600000).decode("utf-8", "ignore")
         raw = re.sub(r"(?is)<(script|style|nav|footer|header)[^>]*>.*?</\1>", "", raw)
-        paras = [clean(p, 600) for p in re.findall(r"(?is)<p[^>]*>(.*?)</p>", raw)]
-        return " ".join(p for p in paras if len(p) > 60)[:4000]
+        paras = [clean(p, 900) for p in re.findall(r"(?is)<p[^>]*>(.*?)</p>", raw)]
+        return " ".join(p for p in paras if len(p) > 60)[:9000]
     except Exception:
         return ""
 
@@ -150,9 +150,9 @@ def salvage(txt):
 
 
 def ask(items):
-    rows = [{"i": i["id"], "title": i["t"], "snippet": i["d"], "source": i["s"], "text": i.get("x", "")} for i in items]
+    rows = [{"i": i["id"], "title": i["t"], "snippet": i["d"], "source": i["s"], "text": i.get("x", ""), "published": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(i["ts"])), "url": i["u"]} for i in items]
     body = json.dumps({"contents": [{"parts": [{"text": PROMPT + json.dumps(rows, ensure_ascii=False)}]}],
-                       "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2, "maxOutputTokens": 16384}}).encode()
+                       "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2, "maxOutputTokens": 24576}}).encode()
     req = urllib.request.Request(
         f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent", body,
         {"Content-Type": "application/json", "x-goog-api-key": KEY})
