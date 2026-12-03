@@ -14,7 +14,7 @@ MAX_NEW, BATCH = 60, 4            # AI: new items per run, items per request
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip("\"'").strip()
 CACHE = ROOT / ".cache" / "analysis2.json"
-FIELDS = ("te", "tt", "oe", "ot", "gs", "kp", "tn", "q", "cat", "bg", "kf", "dt", "dtt", "sd", "rel", "gk", "tp")
+FIELDS = ("te", "tt", "oe", "ot", "tn", "cat", "bg", "dt", "dtt", "sd", "rel", "gk", "fc")
 
 
 def gn(q):
@@ -82,27 +82,22 @@ def build_section(feeds):
 
 CATS = ("Polity & Governance | Economy | Environment & Ecology | Science & Tech | International Relations | "
         "Security & Defence | Social Issues | Schemes & Policies | Tamil Nadu | History & Culture | Awards & Persons | Sports | Entertainment | Miscellaneous")
-PROMPT = """You are a current-affairs analyst for a UPSC/TNPSC Mains aspirant. For EACH item in the JSON list below return one object:
+PROMPT = """You are a careful current-affairs analyst writing detailed, accurate study notes for a UPSC/TNPSC aspirant. For EACH item in the JSON list below return one object:
 {"i": same id, "te": English headline, "tt": Tamil headline,
 "cat": exactly ONE of [""" + CATS + """],
-"oe": English Mains overview, 4-5 sentences (what happened, who, where, why it matters),
+"oe": English overview, 3-4 sentences,
 "ot": the same overview in Tamil,
-"dt": array of exactly 3 English paragraphs (2-3 sentences each): (1) what happened and the key details, (2) who/what is involved, with the dates, numbers and places mentioned, and the background, (3) impact, issues raised and what to watch next,
-"dtt": the same 3 paragraphs in Tamil,
+"dt": array of exactly 4 English paragraphs (3-4 sentences each): (1) what happened, (2) key details - people, places, dates, numbers, (3) background and the earlier developments leading to it, (4) significance, reactions and what happens next,
+"dtt": the same 4 paragraphs in Tamil,
+"sd": ONLY if the item names a scheme, policy, law, mission, committee or institution: up to 6 short English strings with its details (launch year, objective, nodal ministry/department, beneficiaries, funding, key features); otherwise [],
+"rel": up to 6 strings "Name (year) - what it was and how it links to this item" covering recent and earlier related news, schemes, laws, reports and events (include Tamil Nadu ones where relevant),
+"gk": up to 6 related static GK facts (people, places, institutions, acts, firsts, records),
 "bg": 2 sentences of well-established background,
-"kf": up to 4 short key facts useful for Prelims (names, places, schemes, numbers that appear in the item),
-"gs": up to 2 strings like "GS2 · Polity & Governance",
-"kp": 3 short English Mains points (issue, significance, way forward),
+"fc": 2-3 short English bullets cross-checking the item: which statements are well-established, which details (numbers, dates, names) should be verified at official sources, and commonly confused facts,
 "tn": ONE English sentence on the Tamil Nadu angle, or "" if none,
-"q": one possible Mains question in English,
-"sd": ONLY if the item names a scheme, policy, law, mission, committee or institution: up to 6 short English strings giving its details (launch year/date, objective, nodal ministry/department, beneficiaries, funding/outlay, key features); otherwise [],
-"rel": up to 5 strings "Name (year) - one line" for earlier or linked schemes, laws, events or reports connected to this item (include Tamil Nadu ones where relevant); otherwise [],
-"gk": up to 4 static GK facts linked to the topic (articles, acts, places, institutions, firsts, records) useful for TNPSC,
-"tp": 3-4 short English bullets on the TNPSC exam point of view: relevant paper/unit (Group 1/2/4 General Studies, Tamil Nadu administration, Tamil society and culture, current events), likely question types, and what to memorise,
 "img": exact English Wikipedia article title of ONE place, person, organisation or scheme named in the item that would illustrate it, or ""}.
 Category rule: use "Entertainment" for film/TV/music/celebrity news and "Miscellaneous" for anything with no value for UPSC/TNPSC preparation (routine crime, accidents, local events, routine match reports, gossip); give a syllabus category only to study-relevant news.
-Rules: write in your OWN words (never copy sentences from "text"); translate headlines faithfully; use only facts present in title/snippet/text for what happened;
-never invent numbers, names or quotes; if little information is given say details are limited. Background, sd, rel and gk must be well-established facts only; omit anything you are unsure of and never guess dates, amounts or names.
+Rules: cross-check before writing - the headline, snippet and text must agree, and state as fact only what they say. Write in your OWN words (never copy sentences from "text"); translate faithfully; never invent numbers, names or quotes; if little information is given, say details are limited. sd, rel, gk, bg and fc must be well-established facts only - omit anything you are unsure of and never guess dates, amounts or names.
 Return ONLY a JSON array.
 ITEMS:
 """
@@ -173,8 +168,26 @@ def ask(items):
         return salvage(txt)
 
 
+def toks(t):
+    return {w for w in re.split(r"[\s\-–—:;,.!?()'\"‘’“”|/]+", t.lower()) if len(w) > 3}
+
+
+def link_related(data):
+    """Cross-check: other outlets' recent headlines on the same story (same language)."""
+    uniq = {i["id"]: i for s in data.values() for i in s}
+    tk = {k: toks(v["t"]) for k, v in uniq.items()}
+    rc = {}
+    for k, i in uniq.items():
+        hits = [j for k2, j in uniq.items()
+                if k2 != k and j["l"] == i["l"] and tk[k] and tk[k2] and len(tk[k] & tk[k2]) / len(tk[k] | tk[k2]) >= 0.4]
+        rc[k] = [[j["s"], j["t"], j["ts"]] for j in sorted(hits, key=lambda x: -x["ts"])[:4]]
+    for s in data.values():
+        for i in s:
+            i["rc"] = rc.get(i["id"], [])
+
+
 def enrich(data, cache):
-    todo = sorted((i for s in data.values() for i in s if "tp" not in cache.get(i["id"], {})), key=lambda i: -i["ts"])[:MAX_NEW]
+    todo = sorted((i for s in data.values() for i in s if "dt" not in cache.get(i["id"], {})), key=lambda i: -i["ts"])[:MAX_NEW]
     print("AI: new items to analyse =", len(todo))
     for k in range(0, len(todo), BATCH):
         batch = todo[k:k + BATCH]
@@ -213,6 +226,9 @@ def main():
         for i in s:
             i.pop("x", None)
             i.update(cache.get(i["id"], {}))
+            for k in ("kf", "kp", "gs", "tp", "q"):
+                i.pop(k, None)
+    link_related(data)
     CACHE.parent.mkdir(exist_ok=True)
     CACHE.write_text(json.dumps({k: v for k, v in cache.items() if k in live}, ensure_ascii=False), "utf-8")
     out_data = {"updated": int(time.time()), "items": data}

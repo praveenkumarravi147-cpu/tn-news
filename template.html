@@ -6,87 +6,74 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>TN &amp; India Daily · தமிழ்நாடு &amp; இந்தியா</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Serif+Tamil:wght@700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Serif:wght@400;700&family=Noto+Serif+Tamil:wght@400;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#070b18;--ink:#eef1fa;--mute:#9aa4be;--g:rgba(255,255,255,.07);--gb:rgba(255,255,255,.14);--gold:#e8c05a;--hi:rgba(232,192,90,.16);--pn:rgba(14,20,40,.86);--o1:rgba(232,192,90,.24);--o2:rgba(90,120,255,.28);--o3:rgba(0,200,170,.16)}
-@media(prefers-color-scheme:light){:root{--bg:#f2efe7;--ink:#171a24;--mute:#667088;--g:rgba(255,255,255,.62);--gb:rgba(255,255,255,.95);--gold:#946c0a;--hi:rgba(214,170,40,.2);--pn:rgba(255,255,255,.88);--o1:rgba(232,192,90,.45);--o2:rgba(120,150,255,.38);--o3:rgba(0,200,170,.24)}}
+:root{--bg1:#0d1128;--bg2:#2b1236;--ink:#f4efe3;--mute:#b7aebd;--gold:#dbb65e;--gl:rgba(255,255,255,.08);--glb:rgba(219,182,94,.3);--hi:rgba(219,182,94,.17);--accent:#ecca7c;--pn:rgba(20,17,42,.9)}
+@media(prefers-color-scheme:light){:root{--bg1:#f4ebd9;--bg2:#e4d5f0;--ink:#241d2f;--mute:#6f6578;--gold:#8a6410;--gl:rgba(255,255,255,.58);--glb:rgba(138,100,16,.32);--hi:rgba(214,170,40,.24);--accent:#7a1f2b;--pn:rgba(252,248,240,.92)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Noto Sans Tamil",system-ui,sans-serif}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(520px 380px at 8% 0%,var(--o1),transparent 65%),radial-gradient(620px 460px at 100% 15%,var(--o2),transparent 65%),radial-gradient(560px 460px at 25% 100%,var(--o3),transparent 65%)}
-.gl{background:var(--g);border:1px solid var(--gb);border-radius:18px;-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 10px 32px rgba(0,0,0,.16)}
-.wrap{max-width:860px;margin:0 auto;padding:0 14px 60px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0 10px;padding-top:max(16px,env(safe-area-inset-top))}
-.brand{font:700 1.4rem/1.15 "Playfair Display","Noto Serif Tamil",serif}
-.brand small{display:block;font:400 .72rem Inter,"Noto Sans Tamil",sans-serif;color:var(--mute);margin-top:3px}
-.hr{display:flex;gap:8px;align-items:center}
-.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2ecc71;margin-right:5px;animation:p 2s infinite}
-@keyframes p{50%{opacity:.3}}
-button{font:inherit;font-size:.82rem;color:var(--ink);background:transparent;border:0;padding:7px 13px;cursor:pointer}
-.pill{border-radius:99px}
-.seg{display:inline-flex;border-radius:99px;overflow:hidden}
-.seg button[aria-pressed=true],.tabs button[aria-pressed=true]{background:var(--gold);color:#111;font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px}
-.st{padding:12px 10px;text-align:center}.st b{display:block;font:700 1.5rem/1.1 "Playfair Display",serif;color:var(--gold)}.st span{font-size:.7rem;color:var(--mute)}
-.ref{display:block;text-align:center;padding:9px;margin-bottom:10px;font-size:.78rem;color:var(--gold);text-decoration:none}#cats{flex-wrap:wrap;overflow:visible}
-.tabs{position:sticky;top:8px;z-index:6;display:flex;gap:6px;padding:6px;border-radius:99px;overflow-x:auto;scrollbar-width:none}
-.tabs button{border-radius:99px;white-space:nowrap}
-.tools{display:flex;gap:8px;padding:12px 0 4px}
-input{flex:1;min-width:0;font:inherit;padding:10px 16px;border-radius:99px;color:var(--ink)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
-.chips button{border:1px solid var(--gb);border-radius:99px;white-space:nowrap;font-size:.74rem;padding:4px 11px;color:var(--mute)}
-.chips button[aria-pressed=true]{background:var(--hi);color:var(--gold);border-color:var(--gold)}
-.sh{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:14px 2px 8px}
-.car{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;scroll-snap-type:x mandatory}
-.tc{flex:none;width:236px;overflow:hidden;cursor:pointer;scroll-snap-align:start}
-.tc img{width:100%;height:122px;object-fit:cover;display:block}
-.tc .tt{padding:10px 12px 12px}.hd2{font-weight:600;font-size:.88rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#cnt{font-size:.75rem;color:var(--mute);padding:12px 2px 8px}
-.gh{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:14px 4px 8px}
-.rw{display:flex;gap:12px;align-items:flex-start;padding:12px;margin-bottom:10px;cursor:pointer;transition:transform .15s}
+body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;font:17px/1.55 "Noto Serif","Noto Serif Tamil",Georgia,serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(560px 420px at 12% 0%,rgba(219,182,94,.25),transparent 65%),radial-gradient(640px 480px at 100% 30%,rgba(168,85,247,.2),transparent 65%),radial-gradient(560px 440px at 20% 100%,rgba(56,189,248,.14),transparent 65%)}
+.page{max-width:820px;margin:0 auto;padding:0 14px 60px}
+button,input,.dl,.m,nav,.gh,.note,.bar a,footer,.empty{font-family:Inter,"Noto Sans Tamil",system-ui,sans-serif}
+.dl,nav,input,.ld,.rw,.chips button,#rf,#tnb,.bar button,.sc,.seg{background:var(--gl);border:1px solid var(--glb);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}
+.mast{text-align:center;padding:max(22px,env(safe-area-inset-top)) 0 12px}
+.mast h1{margin:0;font:900 clamp(1.8rem,8vw,2.9rem)/1.15 "Playfair Display","Noto Serif Tamil",serif;background:linear-gradient(180deg,var(--ink),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mast h1::after{content:"";display:block;height:1px;width:70%;margin:12px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.dl{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:.75rem;color:var(--mute);border-radius:16px;padding:8px 14px}
+button{font-size:.78rem;color:var(--ink);cursor:pointer;border-radius:99px;padding:5px 13px}
+.seg{display:inline-flex;border-radius:99px;overflow:hidden;padding:0}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button[aria-pressed=true]{background:var(--gold);color:#17121f;font-weight:600}
+nav{position:sticky;top:8px;z-index:6;display:flex;gap:4px;padding:6px;margin:12px 0;border-radius:99px;overflow-x:auto;scrollbar-width:none}
+nav button{border:0;background:none;font-weight:600;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap;padding:7px 15px}
+nav button[aria-pressed=true]{background:var(--gold);color:#17121f}
+.tools{display:flex;gap:8px;padding:2px 0 6px}
+input{flex:1;min-width:0;font-size:.9rem;padding:9px 16px;border-radius:99px;color:var(--ink)}
+input::placeholder{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 2px}
+.chips button{font-size:.72rem;padding:4px 12px;color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--hi);color:var(--accent);border-color:var(--gold);font-weight:600}
+.ld{border-radius:22px;overflow:hidden;margin:14px 0;cursor:pointer;padding:0 0 14px}
+.lim{width:100%;max-height:230px;object-fit:cover;display:block}
+.lt{font:900 1.5rem/1.28 "Playfair Display","Noto Serif Tamil",serif;margin:12px 0 4px}
+.ld>.lt,.ld>.m{padding:0 16px}
+.gh{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:18px 2px 8px}
+.gh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.rw{display:flex;gap:12px;align-items:flex-start;padding:12px;margin-bottom:10px;border-radius:18px;cursor:pointer;transition:transform .15s}
 .rw:active{transform:scale(.99)}
-.rw.tn{border-color:rgba(232,192,90,.65);box-shadow:0 0 0 1px rgba(232,192,90,.22),0 10px 34px rgba(232,192,90,.14)}
-.th{width:76px;height:76px;border-radius:12px;object-fit:cover;flex:none;background:var(--g)}
-.b{flex:1;min-width:0}.hd{font-weight:600;line-height:1.38}
+.rw.tn{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold),0 10px 30px rgba(219,182,94,.15)}
+.th{width:84px;height:84px;object-fit:cover;border-radius:13px;flex:none;border:1px solid var(--glb)}
+.b{flex:1;min-width:0}.hd{font-weight:700;line-height:1.4;font-size:1.02rem}
 .m{font-size:.72rem;color:var(--mute);margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-.tag{font-size:.64rem;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--g);border:1px solid var(--gb);color:var(--mute)}
-.tag.g{color:var(--gold)}.tag.n{background:#c0392b;color:#fff;border:0}.tag.t{background:var(--gold);color:#111;border:0}
-mark{background:var(--hi);color:var(--gold);border-radius:4px;padding:0 3px;font-weight:600}
-.src{font-size:.72rem;color:var(--gold);text-decoration:none;border:1px solid var(--gb);border-radius:9px;padding:3px 7px}
-.empty{padding:34px;text-align:center;color:var(--mute)}
-footer{text-align:center;color:var(--mute);font-size:.72rem;padding:20px 0}
+.tag{font-size:.62rem;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--glb);letter-spacing:.04em}
+.tag.n{background:#b3342f;color:#fff;border-color:transparent}.tag.t{background:var(--gold);color:#17121f;border-color:transparent}
+mark{background:var(--hi);color:var(--accent);padding:0 3px;border-radius:4px;font-weight:700}
+.empty,footer{text-align:center;color:var(--mute);font-size:.8rem;padding:26px 0}
 #sheet{position:fixed;inset:0;z-index:20;display:none}#sheet.on{display:block}
-.bd{position:absolute;inset:0;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.pn{position:absolute;left:0;right:0;bottom:0;max-height:94vh;max-width:860px;margin:0 auto;background:var(--pn);-webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);border:1px solid var(--gb);border-radius:26px 26px 0 0;overflow-y:auto;padding:0 16px 30px;animation:up .22s ease-out}
+.bd{position:absolute;inset:0;background:rgba(5,5,15,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pn{position:absolute;left:0;right:0;bottom:0;max-height:95vh;max-width:820px;margin:0 auto;background:var(--pn);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);border:1px solid var(--glb);border-radius:28px 28px 0 0;overflow-y:auto;padding:0 18px 36px;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .bar{position:sticky;top:0;z-index:2;display:flex;gap:6px;align-items:center;padding:12px 0;background:var(--pn)}
 .bar .sp{flex:1}
-.bar button,.bar a{border:1px solid var(--gb);border-radius:11px;background:var(--g);color:var(--ink);padding:6px 11px;font-size:.78rem;text-decoration:none}
-.bar .seg{border:0}.bar .seg button{border-radius:0;border:0}
-.bar a.go{background:var(--gold);color:#111;font-weight:600;border:0}
-.hero{width:100%;max-height:240px;object-fit:cover;border-radius:18px;display:block}
-.cr{font-size:.65rem;color:var(--mute);margin:4px 0 0}.cr a{color:var(--mute)}
-.pn h2{font:700 1.35rem/1.3 "Playfair Display","Noto Serif Tamil",serif;margin:14px 0 6px}
-.alt{color:var(--mute);font-size:.92rem;margin:0 0 6px}
-.sc{padding:13px 15px;margin-top:12px;border-radius:16px;box-shadow:none}
-.sc h3{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:0 0 7px}
-.sc p{margin:0 0 8px}.sc p:last-child{margin:0}.sc ul{margin:0;padding-left:18px}.sc li{padding:2px 0}
-.sc.tnb{border-color:var(--gold);background:var(--hi)}
-.note{font-size:.7rem;color:var(--mute);margin-top:16px}
+.bar a{font-size:.76rem;color:var(--accent);text-decoration:none;border:1px solid var(--gold);border-radius:99px;padding:5px 12px}
+.hero{width:100%;max-height:250px;object-fit:cover;display:block;margin-top:4px;border-radius:20px}
+.pn h2{font:900 1.5rem/1.3 "Playfair Display","Noto Serif Tamil",serif;margin:14px 0 6px}
+.alt{color:var(--mute);font-size:.95rem;margin:0 0 6px;font-style:italic}
+.sc{margin-top:14px;padding:12px 16px;border-radius:18px}
+.sc h3{font:600 .7rem Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.sc p{margin:0 0 9px}.sc p:last-child{margin:0}.sc ul{margin:0;padding-left:20px}.sc li{padding:3px 0}
+.sc.tnb{background:var(--hi);border-color:var(--gold)}
+.note{font-size:.7rem;color:var(--mute);margin-top:20px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand"><span id="title"></span><small><span class="live"></span><span id="upd"></span></small></div>
-    <div class="hr"><button class="gl pill" id="rf"></button><div class="seg gl" id="lg"></div></div>
-  </header>
-  <div class="stats" id="stats"></div>
-  <a class="gl ref" id="ref" target="_blank" rel="noopener noreferrer" href="https://www.tnpscthervupettagam.com/downloads-category/tnpsc-daily-current-affairs"></a>
-  <div class="tabs gl" id="tabs"></div>
-  <div class="tools"><input class="gl" id="q" type="search"><button class="gl pill" id="tnb"></button></div>
+<div class="page">
+  <div class="mast"><h1 id="title"></h1></div>
+  <div class="dl"><span id="date"></span><span id="upd"></span><span><button id="rf"></button> <span class="seg" id="lg"></span></span></div>
+  <nav id="tabs"></nav>
+  <div class="tools"><input id="q" type="search"><button id="tnb"></button></div>
   <div class="chips" id="days"></div><div class="chips" id="cats"></div>
-  <div id="topw"><div class="sh" id="toph"></div><div class="car" id="top"></div></div>
-  <div id="cnt"></div>
+  <div id="lead"></div>
   <div id="list"></div>
   <footer id="foot"></footer>
 </div>
@@ -94,25 +81,21 @@ footer{text-align:center;color:var(--mute);font-size:.72rem;padding:20px 0}
 <script>
 let D=__DATA__;
 const UI={
- en:{title:"TN & India Daily",daily:"Daily",tamilnadu:"Tamil Nadu",india:"India",analysis:"Mains Reading",search:"Search news, topics, GS…",
-  upd:"Updated",none:"No stories found.",rf:"↻",tnonly:"★ TN",count:"stories",tnc:"Tamil Nadu related",src:"Source",
-  today:"Stories today",tnst:"Tamil Nadu",ready:"Mains-ready",top:"Top stories",all:"All",img:"Image",
-  ov:"Overview",det:"In detail",bg:"Background",kf:"Key facts · Prelims",mk:"Mains perspective",tnang:"Tamil Nadu angle",qq:"Possible Mains question",
-  pend:"Detailed analysis will appear after the next update.",
-  note:"Overview and notes are AI-generated from the headline/article text. Verify key facts at the original source.",
-  foot:"Headlines link to original publishers. Checks for new stories every minute."},
- ta:{title:"தமிழ்நாடு & இந்தியா",daily:"தினசரி",tamilnadu:"தமிழ்நாடு",india:"இந்தியா",analysis:"மெயின்ஸ் வாசிப்பு",search:"செய்தி, தலைப்பு, GS தேடுங்கள்…",
-  upd:"புதுப்பிப்பு",none:"செய்திகள் இல்லை.",rf:"↻",tnonly:"★ TN",count:"செய்திகள்",tnc:"தமிழ்நாடு தொடர்பானவை",src:"மூலம்",
-  today:"இன்றைய செய்திகள்",tnst:"தமிழ்நாடு",ready:"மெயின்ஸ் குறிப்புகள்",top:"முக்கிய செய்திகள்",all:"அனைத்தும்",img:"படம்",
-  ov:"கண்ணோட்டம்",det:"விரிவாக",bg:"பின்னணி",kf:"முக்கிய தகவல்கள் · Prelims",mk:"மெயின்ஸ் பார்வை",tnang:"தமிழ்நாடு கோணம்",qq:"சாத்தியமான மெயின்ஸ் கேள்வி",
-  pend:"விரிவான பகுப்பாய்வு அடுத்த புதுப்பிப்பில் வரும்.",
-  note:"கண்ணோட்டமும் குறிப்புகளும் தலைப்பு/கட்டுரை உரையிலிருந்து AI மூலம் உருவாக்கப்பட்டவை. முக்கிய தகவல்களை அசல் மூலத்தில் சரிபார்க்கவும்.",
-  foot:"தலைப்புகள் அசல் வெளியீட்டாளர்களின் இணைப்புகளுடன் உள்ளன. ஒவ்வொரு நிமிடமும் புதிய செய்திகள் சரிபார்க்கப்படும்."}
+ en:{title:"TN & India Daily",daily:"Daily",tamilnadu:"Tamil Nadu",india:"India",analysis:"Editorials",search:"Search news…",
+  upd:"Updated",none:"No stories found.",rf:"↻ Refresh",tnonly:"★ Tamil Nadu only",src:"Source",all:"All",img:"Image",
+  ov:"Overview",det:"Full detail",sd:"Scheme / policy details",rel:"Previous & related news",gk:"Related GK",fc:"Fact check",bg:"Background",tnang:"Tamil Nadu angle",
+  pend:"Detailed notes will appear after the next update.",
+  note:"Notes are AI-generated from the news text and general knowledge and can contain errors. Verify dates, figures and scheme details with official sources.",
+  foot:"Checks for new stories every minute."},
+ ta:{title:"தமிழ்நாடு & இந்தியா",daily:"தினசரி",tamilnadu:"தமிழ்நாடு",india:"இந்தியா",analysis:"தலையங்கம்",search:"செய்திகளைத் தேடுங்கள்…",
+  upd:"புதுப்பிப்பு",none:"செய்திகள் இல்லை.",rf:"↻ புதுப்பி",tnonly:"★ தமிழ்நாடு மட்டும்",src:"மூலம்",all:"அனைத்தும்",img:"படம்",
+  ov:"கண்ணோட்டம்",det:"முழு விவரம்",sd:"திட்ட / கொள்கை விவரங்கள் (English)",rel:"முந்தைய & தொடர்புடைய செய்திகள் (English)",gk:"தொடர்புடைய பொது அறிவு (English)",fc:"உண்மை சரிபார்ப்பு (English)",bg:"பின்னணி",tnang:"தமிழ்நாடு கோணம்",
+  pend:"விரிவான குறிப்புகள் அடுத்த புதுப்பிப்பில் வரும்.",
+  note:"குறிப்புகள் செய்தி உரை மற்றும் பொது அறிவிலிருந்து AI மூலம் உருவாக்கப்பட்டவை; பிழைகள் இருக்கலாம். தேதிகள், எண்கள், திட்ட விவரங்களை அதிகாரப்பூர்வ மூலங்களில் சரிபார்க்கவும்.",
+  foot:"ஒவ்வொரு நிமிடமும் புதிய செய்திகள் சரிபார்க்கப்படும்."}
 };
 const SECS=["daily","tamilnadu","india","analysis"];
 const OTHER=["Entertainment","Miscellaneous"];
-Object.assign(UI.en,{sd:"Scheme / policy details",rel:"Related schemes & earlier developments",gk:"Default GK",tp:"TNPSC exam point of view",ref:"TNPSC Daily Current Affairs (reference site) ↗",note:"Overview and notes are AI-generated and can contain errors. Verify scheme details, dates and figures with official sources before using them for exams."});
-Object.assign(UI.ta,{sd:"திட்ட / கொள்கை விவரங்கள் (English)",rel:"தொடர்புடைய திட்டங்கள் & முந்தைய நிகழ்வுகள் (English)",gk:"பொது அறிவு (English)",tp:"TNPSC தேர்வு கோணம் (English)",ref:"TNPSC தினசரி நடப்பு நிகழ்வுகள் (குறிப்பு தளம்) ↗",note:"கண்ணோட்டமும் குறிப்புகளும் AI மூலம் உருவாக்கப்பட்டவை; பிழைகள் இருக்கலாம். தேர்வுக்கு முன் திட்ட விவரங்கள், தேதிகள், எண்களை அதிகாரப்பூர்வ மூலங்களில் சரிபார்க்கவும்."});
 const TN_SRC="\\b(?:tamil\\s?nadu|tamilnadu|tamil|chennai|madras|madurai|coimbatore|trichy|tiruchi|tiruchirappalli|salem|vellore|tirunelveli|thanjavur|erode|tiruppur|tirupur|kanniyakumari|kanyakumari|rameswaram|pamban|cauvery|mettur|kudankulam|tnpsc|dravidian|dmk|aiadmk|tvk|stalin|udhayanidhi|periyar|annadurai|kamaraj|jayalalithaa|karunanidhi|keezhadi|jallikattu|nilgiris|ooty|hosur|sivaganga|pudukkottai|cuddalore|nagapattinam|krishnagiri|dharmapuri|tenkasi|thoothukudi|tuticorin|kodaikanal|mahabalipuram|sivakasi|chidambaram|kancheepuram|kanchipuram|tiruvannamalai)\\b|தமிழ்நாடு|தமிழகம்|தமிழக|தமிழ்|சென்னை|மதுரை|கோவை|கோயம்புத்தூர்|திருச்சி|சேலம்|வேலூர்|திருநெல்வேலி|தஞ்சை|தஞ்சாவூர்|ஈரோடு|திருப்பூர்|கன்னியாகுமரி|ராமேஸ்வரம்|காவிரி|மேட்டூர்|கூடங்குளம்|டிஎன்பிஎஸ்சி|திமுக|அதிமுக|தவெக|ஸ்டாலின்|உதயநிதி|பெரியார்|அண்ணா|காமராஜர்|ஜெயலலிதா|கருணாநிதி|கீழடி|ஜல்லிக்கட்டு|நீலகிரி|ஊட்டி|ஓசூர்|தூத்துக்குடி|கொடைக்கானல்|மகாபலிபுரம்|சிவகாசி|சிதம்பரம்|காஞ்சிபுரம்|திருவண்ணாமலை";
 const TN_T=new RegExp(TN_SRC,"i"),TN_G=new RegExp("("+TN_SRC+")","gi");
 const st={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -141,16 +124,14 @@ function img(src,cls){const e=h("img",cls);e.src=src;e.alt="";e.loading="lazy";e
 function render(){
   const u=UI[lang];
   document.documentElement.lang=lang;
-  $("title").textContent=u.title;$("q").placeholder=u.search;$("foot").textContent=u.foot;$("ref").textContent=u.ref;$("rf").textContent=u.rf;
-  $("upd").textContent=u.upd+" "+ago(D.updated)+" · "+fmtD(new Date());
+  $("title").textContent=u.title;$("q").placeholder=u.search;$("foot").textContent=u.foot;$("rf").textContent=u.rf;
+  $("date").textContent=new Intl.DateTimeFormat(lang==="ta"?"ta-IN":"en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date());
+  $("upd").textContent=u.upd+" "+ago(D.updated);
   const tb=$("tnb");tb.textContent=u.tnonly;tb.setAttribute("aria-pressed",tnOnly);tb.onclick=()=>{tnOnly=!tnOnly;st.set("tnonly",tnOnly?"1":"0");render()};
   $("lg").replaceChildren(btn("EN",lang==="en",()=>{lang="en";st.set("lang","en");render()}),btn("தமிழ்",lang==="ta",()=>{lang="ta";st.set("lang","ta");render()}));
   const tabs=$("tabs");tabs.replaceChildren();
   SECS.forEach(s=>tabs.append(btn(u[s],s===sec,()=>{sec=s;st.set("sec",s);render()})));
-  const every0=dailyAll(),every=every0.filter(i=>!OTHER.includes(i.cat)),today=dayKey(Date.now()/1000);
-  const stats=$("stats");stats.replaceChildren();
-  [[every.filter(i=>dayKey(i.ts)===today).length,u.today],[every.filter(isTN).length,u.tnst],[every.filter(i=>i.oe).length,u.ready]].forEach(x=>{const c=h("div","gl st");c.append(h("b",0,x[0]),h("span",0,x[1]));stats.append(c)});
-  let all=sec==="daily"?every0:((D.items&&D.items[sec])||[]);
+  let all=sec==="daily"?dailyAll():((D.items&&D.items[sec])||[]);
   const dd=$("days");dd.replaceChildren();dd.style.display=sec==="daily"?"flex":"none";
   if(sec==="daily"){
     const ds=[...new Set(all.map(i=>dayKey(i.ts)))].slice(0,4);if(!ds.includes(dayS))dayS=ds[0]||"";
@@ -159,29 +140,25 @@ function render(){
   }
   const cs=[...new Set(all.map(i=>i.cat).filter(Boolean))].sort((a,b)=>OTHER.includes(a)-OTHER.includes(b)||a.localeCompare(b));
   if(cat&&!cs.includes(cat))cat="";
-  const study=all.filter(i=>!OTHER.includes(i.cat));
-  const cc=$("cats");cc.replaceChildren(btn(u.all+" "+study.length,!cat,()=>{cat="";render()}));
-  cs.forEach(c=>cc.append(btn(c+" "+all.filter(i=>i.cat===c).length,c===cat,()=>{cat=c;render()})));
-  const hay=i=>(i.t+" "+(i.te||"")+" "+(i.tt||"")+" "+i.s+" "+(i.cat||"")+" "+(i.gs||[]).join(" ")).toLowerCase();
+  const cc=$("cats");cc.replaceChildren(btn(u.all,!cat,()=>{cat="";render()}));
+  cs.forEach(c=>cc.append(btn(c,c===cat,()=>{cat=c;render()})));
+  const hay=i=>(i.t+" "+(i.te||"")+" "+(i.tt||"")+" "+i.s+" "+(i.cat||"")).toLowerCase();
   cur=all.filter(i=>(!q||hay(i).includes(q))&&(!tnOnly||isTN(i))&&(cat?i.cat===cat:!OTHER.includes(i.cat)));
   if(sec==="daily")cur.sort((a,b)=>(a.cat||"~").localeCompare(b.cat||"~")||b.ts-a.ts);
-  $("cnt").textContent=cur.length+" "+u.count+" · ★ "+all.filter(isTN).length+" "+u.tnc;
-  const showTop=!q&&!tnOnly&&!cat&&cur.length>3;
-  $("topw").style.display=showTop?"block":"none";
-  if(showTop){
-    $("toph").textContent="★ "+u.top;const car=$("top");car.replaceChildren();
-    [...cur.filter(i=>i.im),...cur.filter(i=>!i.im)].slice(0,8).forEach(i=>{
-      const c=h("div","tc gl");if(i.im)c.append(img(i.im[0]));
-      const t=h("div","tt");t.append(h("div","hd2",ttl(i,lang)),h("div","m",i.s+" · "+ago(i.ts)));c.append(t);
-      c.onclick=()=>openSheet(cur.indexOf(i));car.append(c);
-    });
+  const ld=$("lead");ld.replaceChildren();
+  const lead=(!q&&!tnOnly&&!cat)?cur.find(i=>i.im):null;
+  if(lead){
+    const c=h("div","ld");c.append(img(lead.im[0],"lim"));
+    const t=h("div","lt");hl(t,ttl(lead,lang),sec!=="tamilnadu");c.append(t,h("div","m",lead.s+" · "+ago(lead.ts)));
+    c.onclick=()=>openSheet(cur.indexOf(lead));ld.append(c);
   }
   const list=$("list");list.replaceChildren();
   if(!cur.length){list.append(h("div","empty",u.none));return}
   const hlOn=sec!=="tamilnadu";let lastC=null;
   cur.forEach((i,k)=>{
+    if(i===lead)return;
     if(sec==="daily"&&i.cat!==lastC){lastC=i.cat;list.append(h("div","gh",i.cat||"Other"))}
-    const tn=isTN(i)&&hlOn,r=h("div","rw gl"+(tn?" tn":""));
+    const tn=isTN(i)&&hlOn,r=h("div","rw"+(tn?" tn":""));
     if(i.im)r.append(img(i.im[0],"th"));
     const b=h("div","b"),hd=h("div","hd");hl(hd,ttl(i,lang),hlOn);
     const m=h("div","m");
@@ -189,13 +166,10 @@ function render(){
     if(tn)m.append(h("span","tag t","★ TN"));
     m.append(h("span",0,i.s+" · "+ago(i.ts)));
     if(i.cat&&sec!=="daily")m.append(h("span","tag",i.cat));
-    if(i.gs&&i.gs[0])m.append(h("span","tag g",i.gs[0]));
-    b.append(hd,m);
-    const a=h("a","src","↗");a.href=i.u;a.target="_blank";a.rel="noopener noreferrer";a.title=u.src+": "+i.s;a.onclick=e=>e.stopPropagation();
-    r.append(b,a);r.onclick=()=>openSheet(k);list.append(r);
+    b.append(hd,m);r.append(b);r.onclick=()=>openSheet(k);list.append(r);
   });
 }
-function card(pn,title,node,cls){const c=h("div","gl sc"+(cls?" "+cls:""));c.append(h("h3",0,title),node);pn.append(c)}
+function card(pn,title,node,cls){const c=h("div","sc"+(cls?" "+cls:""));c.append(h("h3",0,title),node);pn.append(c)}
 function paras(arr){const bx=h("div");arr.forEach(p=>{const e=h("p");hl(e,p,true);bx.append(e)});return bx}
 function bullets(arr){const ul=h("ul");arr.forEach(x=>{const li=h("li");hl(li,x,true);ul.append(li)});return ul}
 function openSheet(k,keep){
@@ -207,28 +181,24 @@ function openSheet(k,keep){
   const cl=h("button",0,"✕");cl.onclick=closeSheet;
   const pv=h("button",0,"‹");pv.onclick=()=>openSheet(idx-1,true);
   const nx=h("button",0,"›");nx.onclick=()=>openSheet(idx+1,true);
-  const sg=h("div","seg gl");sg.append(btn("EN",sl==="en",()=>{sl="en";openSheet(idx,true)}),btn("தமிழ்",sl==="ta",()=>{sl="ta";openSheet(idx,true)}));
-  const go=h("a","go",u.src+": "+i.s+" ↗");go.href=i.u;go.target="_blank";go.rel="noopener noreferrer";
+  const sg=h("span","seg");sg.append(btn("EN",sl==="en",()=>{sl="en";openSheet(idx,true)}),btn("தமிழ்",sl==="ta",()=>{sl="ta";openSheet(idx,true)}));
+  const go=h("a",0,u.src+": "+i.s+" ↗");go.href=i.u;go.target="_blank";go.rel="noopener noreferrer";
   bar.append(cl,pv,nx,h("span","sp"),sg,go);pn.append(bar);
-  if(i.im){pn.append(img(i.im[0],"hero"));const cr=h("p","cr",u.img+": "),ca=h("a",0,"Wikipedia ↗");ca.href=i.im[1]||"https://en.wikipedia.org";ca.target="_blank";ca.rel="noopener noreferrer";cr.append(ca);pn.append(cr)}
+  if(i.im)pn.append(img(i.im[0],"hero"));
   const h2=h("h2");hl(h2,ttl(i,sl),true);pn.append(h2);
   const alt=ttl(i,other);if(alt&&alt!==ttl(i,sl))pn.append(h("p","alt",alt));
   const tags=h("div","m");
   if(i.cat)tags.append(h("span","tag t",i.cat));
-  (i.gs||[]).forEach(g=>tags.append(h("span","tag g",g)));
   tags.append(h("span",0,i.s+" · "+ago(i.ts)));pn.append(tags);
   const o=ovw(i,sl);if(o)card(pn,u.ov,paras([o]));
   const dt=dtl(i,sl);if(dt.length)card(pn,u.det,paras(dt));
   if(i.sd&&i.sd.length)card(pn,u.sd,bullets(i.sd));
   const tt=tnText(i);
-  if(tt||isTN(i))card(pn,"★ "+u.tnang,paras([tt||ttl(i,sl)]),"tnb");
-  if(i.bg)card(pn,u.bg,paras([i.bg]));
+  if(tt)card(pn,"★ "+u.tnang,paras([tt]),"tnb");
   if(i.rel&&i.rel.length)card(pn,u.rel,bullets(i.rel));
-  if(i.kf&&i.kf.length)card(pn,u.kf,bullets(i.kf));
   if(i.gk&&i.gk.length)card(pn,u.gk,bullets(i.gk));
-  if(i.tp&&i.tp.length)card(pn,u.tp,bullets(i.tp));
-  if(i.kp&&i.kp.length)card(pn,u.mk,bullets(i.kp));
-  if(i.q)card(pn,u.qq,paras([i.q]));
+  if(i.bg)card(pn,u.bg,paras([i.bg]));
+  if(i.fc&&i.fc.length)card(pn,u.fc,bullets(i.fc));
   if(!i.oe)pn.append(h("p","note",u.pend));
   pn.append(h("p","note",u.note));
   pn.scrollTop=0;
