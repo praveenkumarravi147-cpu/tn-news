@@ -11,12 +11,12 @@ ROOT = Path(__file__).parent
 CFG = json.loads((ROOT / "feeds.json").read_text("utf-8"))
 MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 80, 15, 4
 MAX_NEW, BATCH = 80, 2            # Detailed AI notes; smaller batches preserve output completeness
-MAX_RESEARCH_PER_RUN = 80         # Live ChatGPT web research per build; remaining stories are queued for later builds
+MAX_RESEARCH_PER_RUN = 12         # Process a cost-controlled queue; remaining stories are handled by later scheduled builds
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip("\"'").strip()
 OPENAI_KEY = os.environ.get("OPENAI_API_KEY", "").strip().strip("\"'").strip()
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL") or "gpt-5.4"
-CACHE = ROOT / ".cache" / "analysis3_detailed.json"
+CACHE = ROOT / ".cache" / "analysis4_portal_v2.json"
 FIELDS = ("te", "tt", "oe", "ot", "tn", "cat", "bg", "dt", "dtt", "sd", "rel", "gk", "fc", "research", "research_sources")
 
 
@@ -273,9 +273,9 @@ def run_chatgpt_research(data, cache):
     if not OPENAI_KEY:
         print("No OPENAI_API_KEY: ChatGPT web research is not enabled")
         return
-    all_items = [i for section in data.values() for i in section]
+    all_by_id = {i["id"]: i for section in data.values() for i in section}
     research_todo = sorted(
-        (i for i in all_items if not cache.get(i["id"], {}).get("research")),
+        (i for i in all_by_id.values() if not cache.get(i["id"], {}).get("research")),
         key=lambda i: -i["ts"]
     )[:MAX_RESEARCH_PER_RUN]
     print("ChatGPT live web research queued this run =", len(research_todo))
@@ -284,6 +284,7 @@ def run_chatgpt_research(data, cache):
         research = openai_web_research(item)
         if research:
             cache.setdefault(item["id"], {}).update(research)
+        # Continue to the next article even if one story fails; failed stories retry next build.
         time.sleep(2)
 
 

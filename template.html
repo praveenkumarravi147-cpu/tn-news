@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>TN &amp; India Daily · தமிழ்நாடு &amp; இந்தியா</title>
+<title>TN Current Affairs | UPSC &amp; TNPSC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Serif:wght@400;700&family=Noto+Serif+Tamil:wght@400;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +44,7 @@ input::placeholder{color:var(--mute)}
 .rw{position:relative;padding-right:54px}
 .ai-corner{position:absolute;right:11px;top:11px;width:36px;height:36px;padding:0;border:1px solid var(--gold);border-radius:50%;background:var(--pn);color:var(--accent);display:grid;place-items:center;font:700 19px/1 Inter,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.22)}
 .ai-corner:active{transform:scale(.94)}
+.save-story{position:absolute;right:12px;bottom:10px;border:0;background:transparent;color:var(--accent);font-size:1.15rem;padding:4px 8px;z-index:2}
 .rw,.ld{cursor:pointer}.rw .hd{cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}.rw:active .hd,.rw:hover .hd{text-decoration-color:var(--glb)}.research-sources li{padding:4px 0}.ai-detail{white-space:nowrap}
 .ai-detail{display:inline-flex;align-items:center;gap:7px;margin:10px 0 2px;padding:9px 14px;border:1px solid var(--gold);border-radius:99px;background:var(--hi);color:var(--accent);font:600 .78rem Inter,sans-serif;text-decoration:none}
 .rw.tn{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold),0 10px 30px rgba(219,182,94,.15)}
@@ -73,14 +74,30 @@ mark{background:var(--hi);color:var(--accent);padding:0 3px;border-radius:4px;fo
 .research-sources{margin:10px 0 0;padding-left:20px}
 .research-sources a{color:var(--accent);overflow-wrap:anywhere}
 .note{font-size:.7rem;color:var(--mute);margin-top:20px}
+
+.eyebrow{font:700 .65rem Inter,sans-serif;letter-spacing:.22em;color:var(--accent);margin-bottom:8px}
+.subhead{font:500 .78rem Inter,sans-serif;color:var(--mute);margin:9px 0 0;letter-spacing:.04em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.stats>div{background:var(--gl);border:1px solid var(--glb);border-radius:15px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.stats strong{font:800 1.2rem Inter,sans-serif;color:var(--accent)}
+.stats span{font:600 .58rem Inter,sans-serif;letter-spacing:.12em;color:var(--mute)}
+#savedBtn[aria-pressed=true]{background:var(--hi);border-color:var(--gold);color:var(--accent)}
+.rw{min-height:100px}
+.story-flags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.tag.ai{background:rgba(34,197,94,.13);border-color:rgba(34,197,94,.45);color:#8be0a5}
+.tag.saved{background:var(--hi);color:var(--accent)}
+.ai-corner{z-index:1}
+@media(min-width:650px){.page{padding-left:22px;padding-right:22px}.rw{padding:15px 60px 15px 15px}.th{width:100px;height:100px}.pn{padding-left:24px;padding-right:24px}}
+@media(max-width:420px){.tools{flex-wrap:wrap}.tools input{flex-basis:100%}.tools button{flex:1}}
 </style>
 </head>
 <body>
 <div class="page">
-  <div class="mast"><h1 id="title"></h1></div>
+  <div class="mast"><div class="eyebrow">DAILY EXAM INTELLIGENCE · UPSC / TNPSC</div><h1 id="title"></h1><p class="subhead">India • Tamil Nadu • World | News explained with static GK</p></div>
   <div class="dl"><span id="date"></span><span id="upd"></span><span><button id="rf"></button> <span class="seg" id="lg"></span></span></div>
   <nav id="tabs"></nav>
-  <div class="tools"><input id="q" type="search"><button id="tnb"></button></div>
+  <div class="stats" aria-live="polite"><div><strong id="countAll">—</strong><span>STORIES</span></div><div><strong id="countTN">—</strong><span>TAMIL NADU</span></div><div><strong id="countAI">—</strong><span>AI RESEARCH</span></div></div>
+  <div class="tools"><input id="q" type="search"><button id="tnb"></button><button id="savedBtn" aria-pressed="false">☆ Saved</button></div>
   <div class="chips" id="days"></div><div class="chips" id="cats"></div>
   <div id="lead"></div>
   <div id="list"></div>
@@ -90,14 +107,14 @@ mark{background:var(--hi);color:var(--accent);padding:0 3px;border-radius:4px;fo
 <script>
 let D=__DATA__;
 const UI={
- en:{title:"TN & India Daily",daily:"Daily",tamilnadu:"Tamil Nadu",india:"India",analysis:"Editorials",search:"Search news…",
-  upd:"Updated",none:"No stories found.",rf:"↻ Refresh",tnonly:"★ Tamil Nadu only",src:"Source",all:"All",img:"Image",
+ en:{title:"TN Current Affairs",daily:"Daily",tamilnadu:"Tamil Nadu",india:"India",analysis:"Editorials",search:"Search news…",
+  upd:"Updated",none:"No stories found.",rf:"↻ Refresh",tnonly:"★ Tamil Nadu only",src:"Source",all:"All",img:"Image",saved:"☆ Saved",unsaved:"★ Saved",
   ov:"Overview",det:"Full detail",sd:"Scheme / policy details",rel:"Previous & related news",gk:"Related GK",fc:"Fact check",bg:"Background",tnang:"Tamil Nadu angle",research:"ChatGPT research for this specific news (live web results)",
   pend:"Detailed notes will appear after the next update.",
   note:"Notes are AI-generated from the news text and general knowledge and can contain errors. Verify dates, figures and scheme details with official sources.",
   foot:"Checks for new stories every minute."},
- ta:{title:"தமிழ்நாடு & இந்தியா",daily:"தினசரி",tamilnadu:"தமிழ்நாடு",india:"இந்தியா",analysis:"தலையங்கம்",search:"செய்திகளைத் தேடுங்கள்…",
-  upd:"புதுப்பிப்பு",none:"செய்திகள் இல்லை.",rf:"↻ புதுப்பி",tnonly:"★ தமிழ்நாடு மட்டும்",src:"மூலம்",all:"அனைத்தும்",img:"படம்",
+ ta:{title:"தமிழ்நாடு நடப்பு நிகழ்வுகள்",daily:"தினசரி",tamilnadu:"தமிழ்நாடு",india:"இந்தியா",analysis:"தலையங்கம்",search:"செய்திகளைத் தேடுங்கள்…",
+  upd:"புதுப்பிப்பு",none:"செய்திகள் இல்லை.",rf:"↻ புதுப்பி",tnonly:"★ தமிழ்நாடு மட்டும்",src:"மூலம்",all:"அனைத்தும்",img:"படம்",saved:"☆ சேமித்தவை",unsaved:"★ சேமித்தவை",
   ov:"கண்ணோட்டம்",det:"முழு விவரம்",sd:"திட்ட / கொள்கை விவரங்கள் (English)",rel:"முந்தைய & தொடர்புடைய செய்திகள் (English)",gk:"தொடர்புடைய பொது அறிவு (English)",fc:"உண்மை சரிபார்ப்பு (English)",bg:"பின்னணி",tnang:"தமிழ்நாடு கோணம்",research:"இந்தச் செய்திக்கான ChatGPT ஆய்வு (நேரடி இணைய முடிவுகள்)",
   pend:"விரிவான குறிப்புகள் அடுத்த புதுப்பிப்பில் வரும்.",
   note:"குறிப்புகள் செய்தி உரை மற்றும் பொது அறிவிலிருந்து AI மூலம் உருவாக்கப்பட்டவை; பிழைகள் இருக்கலாம். தேதிகள், எண்கள், திட்ட விவரங்களை அதிகாரப்பூர்வ மூலங்களில் சரிபார்க்கவும்.",
@@ -108,7 +125,9 @@ const OTHER=["Entertainment","Miscellaneous"];
 const TN_SRC="\\b(?:tamil\\s?nadu|tamilnadu|tamil|chennai|madras|madurai|coimbatore|trichy|tiruchi|tiruchirappalli|salem|vellore|tirunelveli|thanjavur|erode|tiruppur|tirupur|kanniyakumari|kanyakumari|rameswaram|pamban|cauvery|mettur|kudankulam|tnpsc|dravidian|dmk|aiadmk|tvk|stalin|udhayanidhi|periyar|annadurai|kamaraj|jayalalithaa|karunanidhi|keezhadi|jallikattu|nilgiris|ooty|hosur|sivaganga|pudukkottai|cuddalore|nagapattinam|krishnagiri|dharmapuri|tenkasi|thoothukudi|tuticorin|kodaikanal|mahabalipuram|sivakasi|chidambaram|kancheepuram|kanchipuram|tiruvannamalai)\\b|தமிழ்நாடு|தமிழகம்|தமிழக|தமிழ்|சென்னை|மதுரை|கோவை|கோயம்புத்தூர்|திருச்சி|சேலம்|வேலூர்|திருநெல்வேலி|தஞ்சை|தஞ்சாவூர்|ஈரோடு|திருப்பூர்|கன்னியாகுமரி|ராமேஸ்வரம்|காவிரி|மேட்டூர்|கூடங்குளம்|டிஎன்பிஎஸ்சி|திமுக|அதிமுக|தவெக|ஸ்டாலின்|உதயநிதி|பெரியார்|அண்ணா|காமராஜர்|ஜெயலலிதா|கருணாநிதி|கீழடி|ஜல்லிக்கட்டு|நீலகிரி|ஊட்டி|ஓசூர்|தூத்துக்குடி|கொடைக்கானல்|மகாபலிபுரம்|சிவகாசி|சிதம்பரம்|காஞ்சிபுரம்|திருவண்ணாமலை";
 const TN_T=new RegExp(TN_SRC,"i"),TN_G=new RegExp("("+TN_SRC+")","gi");
 const st={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let lang=st.get("lang","en"),sl=lang,sec=st.get("sec","daily"),tnOnly=st.get("tnonly","0")==="1",q="",cat="",dayS="",cur=[],idx=-1,isOpen=false;
+let lang=st.get("lang","en"),sl=lang,sec=st.get("sec","daily"),tnOnly=st.get("tnonly","0")==="1",savedOnly=false,q="",cat="",dayS="",cur=[],idx=-1,isOpen=false;
+let savedIds=new Set((st.get("savedIds","")||"").split(",").filter(Boolean));
+function toggleSaved(id){if(savedIds.has(id))savedIds.delete(id);else savedIds.add(id);st.set("savedIds",[...savedIds].join(","));render();}
 const $=id=>document.getElementById(id);
 const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const dayKey=ts=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata"}).format(new Date(ts*1000));
@@ -148,6 +167,9 @@ function render(){
   $("date").textContent=new Intl.DateTimeFormat(lang==="ta"?"ta-IN":"en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date());
   $("upd").textContent=u.upd+" "+ago(D.updated);
   const tb=$("tnb");tb.textContent=u.tnonly;tb.setAttribute("aria-pressed",tnOnly);tb.onclick=()=>{tnOnly=!tnOnly;st.set("tnonly",tnOnly?"1":"0");render()};
+  const sb=$("savedBtn");sb.textContent=savedOnly?u.unsaved:u.saved;sb.setAttribute("aria-pressed",savedOnly);sb.onclick=()=>{savedOnly=!savedOnly;render()};
+  const every=Object.values(D.items||{}).flat();const unique=[...new Map(every.map(i=>[i.id,i])).values()];
+  $("countAll").textContent=unique.length;$("countTN").textContent=unique.filter(isTN).length;$("countAI").textContent=unique.filter(i=>!!i.research).length;
   $("lg").replaceChildren(btn("EN",lang==="en",()=>{lang="en";st.set("lang","en");render()}),btn("தமிழ்",lang==="ta",()=>{lang="ta";st.set("lang","ta");render()}));
   const tabs=$("tabs");tabs.replaceChildren();
   SECS.forEach(s=>tabs.append(btn(u[s],s===sec,()=>{sec=s;st.set("sec",s);render()})));
@@ -162,8 +184,8 @@ function render(){
   if(cat&&!cs.includes(cat))cat="";
   const cc=$("cats");cc.replaceChildren(btn(u.all,!cat,()=>{cat="";render()}));
   cs.forEach(c=>cc.append(btn(c,c===cat,()=>{cat=c;render()})));
-  const hay=i=>(i.t+" "+(i.te||"")+" "+(i.tt||"")+" "+i.s+" "+(i.cat||"")).toLowerCase();
-  cur=all.filter(i=>(!q||hay(i).includes(q))&&(!tnOnly||isTN(i))&&(cat?i.cat===cat:true));
+  const hay=i=>(i.t+" "+(i.te||"")+" "+(i.tt||"")+" "+i.s+" "+(i.cat||"")+" "+(i.oe||"")+" "+(i.tn||"")+" "+(i.gk||[]).join(" ")).toLowerCase();
+  cur=all.filter(i=>(!q||hay(i).includes(q))&&(!tnOnly||isTN(i))&&(!savedOnly||savedIds.has(i.id))&&(cat?i.cat===cat:true));
   if(sec==="daily")cur.sort((a,b)=>(a.cat||"~").localeCompare(b.cat||"~")||b.ts-a.ts);
   const ld=$("lead");ld.replaceChildren();
   const lead=(!q&&!tnOnly&&!cat)?cur.find(i=>i.im):null;
@@ -186,7 +208,11 @@ function render(){
     if(tn)m.append(h("span","tag t","★ TN"));
     m.append(h("span",0,i.s+" · "+ago(i.ts)));
     if(i.cat&&sec!=="daily")m.append(h("span","tag",i.cat));
-    b.append(hd,m);r.append(b);addChatButton(r,i);r.onclick=()=>openSheet(k);list.append(r);
+    if(i.research)m.append(h("span","tag ai","✳ AI RESEARCH"));
+    if(savedIds.has(i.id))m.append(h("span","tag saved","★ SAVED"));
+    b.append(hd,m);r.append(b);addChatButton(r,i);
+    const save=h("button","save-story",savedIds.has(i.id)?"★":"☆");save.type="button";save.title="Save story";save.setAttribute("aria-label","Save story");save.onclick=e=>{e.stopPropagation();toggleSaved(i.id)};r.append(save);
+    r.onclick=()=>openSheet(k);list.append(r);
   });
 }
 function card(pn,title,node,cls){const c=h("div","sc"+(cls?" "+cls:""));c.append(h("h3",0,title),node);pn.append(c)}
@@ -204,7 +230,7 @@ function researchCard(pn,i,title){
     card(pn,title,wrap,"research");
   } else {
     const wrap=h("div");
-    const msg=h("p",0,"Automatic live-web research has not been generated for this article yet. To show saved research here, add OPENAI_API_KEY to your GitHub Actions repository secrets and rerun the news build. This research runs independently of the Gemini notes key.");
+    const msg=h("p",0,"Live web research is not saved for this story yet. The next successful GitHub Actions build will try to research it. You can also open ChatGPT now with a prompt tailored to this exact article.");
     const ask=h("a",0,"✳ Research this exact news in ChatGPT now ↗");
     ask.href="https://chatgpt.com/?q="+encodeURIComponent(chatPrompt(i));
     ask.target="_blank";ask.rel="noopener noreferrer";
@@ -223,7 +249,8 @@ function openSheet(k,keep){
   const nx=h("button",0,"›");nx.onclick=()=>openSheet(idx+1,true);
   const sg=h("span","seg");sg.append(btn("EN",sl==="en",()=>{sl="en";openSheet(idx,true)}),btn("தமிழ்",sl==="ta",()=>{sl="ta";openSheet(idx,true)}));
   const go=h("a",0,u.src+": "+i.s+" ↗");go.href=i.u;go.target="_blank";go.rel="noopener noreferrer";
-  const ask=h("a","ai-detail","✳ Ask ChatGPT");ask.href="https://chatgpt.com/?q="+encodeURIComponent(chatPrompt(i));ask.target="_blank";ask.rel="noopener noreferrer";bar.append(cl,pv,nx,h("span","sp"),sg,ask,go);pn.append(bar);
+  const save=h("button",0,savedIds.has(i.id)?"★ Saved":"☆ Save");save.onclick=()=>{toggleSaved(i.id);save.textContent=savedIds.has(i.id)?"★ Saved":"☆ Save"};
+  const ask=h("a","ai-detail","✳ Ask ChatGPT");ask.href="https://chatgpt.com/?q="+encodeURIComponent(chatPrompt(i));ask.target="_blank";ask.rel="noopener noreferrer";bar.append(cl,pv,nx,h("span","sp"),save,sg,ask,go);pn.append(bar);
   if(i.im)pn.append(img(i.im[0],"hero"));
   const h2=h("h2");hl(h2,ttl(i,sl),true);pn.append(h2);
   const alt=ttl(i,other);if(alt&&alt!==ttl(i,sl))pn.append(h("p","alt",alt));
