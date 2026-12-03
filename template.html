@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>TN Current Affairs | UPSC &amp; TNPSC</title>
+<title>TN Current Affairs V2.2 | UPSC &amp; TNPSC Exam Centre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Serif:wght@400;700&family=Noto+Serif+Tamil:wght@400;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -89,20 +89,31 @@ mark{background:var(--hi);color:var(--accent);padding:0 3px;border-radius:4px;fo
 .ai-corner{z-index:1}
 @media(min-width:650px){.page{padding-left:22px;padding-right:22px}.rw{padding:15px 60px 15px 15px}.th{width:100px;height:100px}.pn{padding-left:24px;padding-right:24px}}
 @media(max-width:420px){.tools{flex-wrap:wrap}.tools input{flex-basis:100%}.tools button{flex:1}}
+
+.exam-pack{border:1px solid rgba(219,182,94,.42);background:linear-gradient(135deg,rgba(219,182,94,.10),rgba(37,28,66,.72))}.exam-pack-link{display:inline-block;margin-top:8px;padding:11px 15px;border:1px solid var(--gold);border-radius:24px;color:var(--accent);font:600 14px/1.4 Inter,sans-serif;text-decoration:none}.exam-pack p{margin:0 0 8px}
+.rw.read{opacity:.6}
+.tools button{background:var(--gl);border:1px solid var(--glb);border-radius:99px;padding:5px 13px;color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--hi);border-color:var(--gold);color:var(--accent);font-weight:600}
+#totop{position:fixed;right:14px;bottom:18px;z-index:9;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--gold);background:var(--pn);color:var(--accent);font-size:1.1rem;display:none}
+#totop.on{display:block}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.act{border:1px solid var(--glb);background:var(--gl);color:var(--ink);border-radius:99px;padding:6px 14px;font:.78rem Inter,"Noto Sans Tamil",sans-serif;cursor:pointer}
+.rc{margin:0;padding-left:20px}.rc li{padding:4px 0}.rc small{color:var(--mute)}
 </style>
 </head>
 <body>
 <div class="page">
   <div class="mast"><div class="eyebrow">DAILY EXAM INTELLIGENCE · UPSC / TNPSC</div><h1 id="title"></h1><p class="subhead">India • Tamil Nadu • World | News explained with static GK</p></div>
-  <div class="dl"><span id="date"></span><span id="upd"></span><span><button id="rf"></button> <span class="seg" id="lg"></span></span></div>
+  <div class="dl"><span id="date"></span><span id="upd"></span><span><button id="rf"></button> <span class="seg" id="lg"></span> <span class="seg" id="fs"><button id="fsm" type="button" aria-label="Smaller text">A−</button><button id="fsp" type="button" aria-label="Larger text">A+</button></span></span></div>
   <nav id="tabs"></nav>
   <div class="stats" aria-live="polite"><div><strong id="countAll">—</strong><span>STORIES</span></div><div><strong id="countTN">—</strong><span>TAMIL NADU</span></div><div><strong id="countAI">—</strong><span>AI RESEARCH</span></div></div>
-  <div class="tools"><input id="q" type="search"><button id="tnb"></button><button id="savedBtn" aria-pressed="false">☆ Saved</button></div>
+  <div class="tools"><input id="q" type="search"><button id="tnb"></button><button id="savedBtn" aria-pressed="false">☆ Saved</button><button id="unreadBtn" type="button" aria-pressed="false"></button><button id="sortBtn" type="button"></button><button id="exportBtn" type="button" style="display:none"></button></div>
   <div class="chips" id="days"></div><div class="chips" id="cats"></div>
   <div id="lead"></div>
   <div id="list"></div>
   <footer id="foot"></footer>
 </div>
+<button id="totop" type="button" aria-label="Back to top">↑</button>
 <div id="sheet"><div class="bd" id="bd"></div><div class="pn" id="pn"></div></div>
 <script>
 let D=__DATA__;
@@ -120,6 +131,8 @@ const UI={
   note:"குறிப்புகள் செய்தி உரை மற்றும் பொது அறிவிலிருந்து AI மூலம் உருவாக்கப்பட்டவை; பிழைகள் இருக்கலாம். தேதிகள், எண்கள், திட்ட விவரங்களை அதிகாரப்பூர்வ மூலங்களில் சரிபார்க்கவும்.",
   foot:"ஒவ்வொரு நிமிடமும் புதிய செய்திகள் சரிபார்க்கப்படும்."}
 };
+Object.assign(UI.en,{unread:"○ Unread",export:"⬇ Export notes",byTime:"⇅ Latest first",byTopic:"⇅ By topic",listen:"🔊 Listen",copy:"⧉ Copy notes",copied:"✓ Copied",oc:"Other coverage (cross-check)"});
+Object.assign(UI.ta,{unread:"○ படிக்காதவை",export:"⬇ குறிப்புகள்",byTime:"⇅ புதியவை முதலில்",byTopic:"⇅ தலைப்பு வாரியாக",listen:"🔊 கேளுங்கள்",copy:"⧉ நகலெடு",copied:"✓ நகலெடுக்கப்பட்டது",oc:"பிற ஊடகங்களின் செய்திகள் (சரிபார்ப்பு)"});
 const SECS=["daily","tamilnadu","india","analysis"];
 const OTHER=["Entertainment","Miscellaneous"];
 const TN_SRC="\\b(?:tamil\\s?nadu|tamilnadu|tamil|chennai|madras|madurai|coimbatore|trichy|tiruchi|tiruchirappalli|salem|vellore|tirunelveli|thanjavur|erode|tiruppur|tirupur|kanniyakumari|kanyakumari|rameswaram|pamban|cauvery|mettur|kudankulam|tnpsc|dravidian|dmk|aiadmk|tvk|stalin|udhayanidhi|periyar|annadurai|kamaraj|jayalalithaa|karunanidhi|keezhadi|jallikattu|nilgiris|ooty|hosur|sivaganga|pudukkottai|cuddalore|nagapattinam|krishnagiri|dharmapuri|tenkasi|thoothukudi|tuticorin|kodaikanal|mahabalipuram|sivakasi|chidambaram|kancheepuram|kanchipuram|tiruvannamalai)\\b|தமிழ்நாடு|தமிழகம்|தமிழக|தமிழ்|சென்னை|மதுரை|கோவை|கோயம்புத்தூர்|திருச்சி|சேலம்|வேலூர்|திருநெல்வேலி|தஞ்சை|தஞ்சாவூர்|ஈரோடு|திருப்பூர்|கன்னியாகுமரி|ராமேஸ்வரம்|காவிரி|மேட்டூர்|கூடங்குளம்|டிஎன்பிஎஸ்சி|திமுக|அதிமுக|தவெக|ஸ்டாலின்|உதயநிதி|பெரியார்|அண்ணா|காமராஜர்|ஜெயலலிதா|கருணாநிதி|கீழடி|ஜல்லிக்கட்டு|நீலகிரி|ஊட்டி|ஓசூர்|தூத்துக்குடி|கொடைக்கானல்|மகாபலிபுரம்|சிவகாசி|சிதம்பரம்|காஞ்சிபுரம்|திருவண்ணாமலை";
@@ -127,6 +140,10 @@ const TN_T=new RegExp(TN_SRC,"i"),TN_G=new RegExp("("+TN_SRC+")","gi");
 const st={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let lang=st.get("lang","en"),sl=lang,sec=st.get("sec","daily"),tnOnly=st.get("tnonly","0")==="1",savedOnly=false,q="",cat="",dayS="",cur=[],idx=-1,isOpen=false;
 let savedIds=new Set((st.get("savedIds","")||"").split(",").filter(Boolean));
+let readIds=new Set((st.get("readIds","")||"").split(",").filter(Boolean)),unreadOnly=false,sortMode=st.get("sort","topic"),fsIdx=+st.get("fs","1");
+const FS=[.9,1,1.12,1.25];
+function markRead(id){if(readIds.has(id))return;readIds.add(id);st.set("readIds",[...readIds].slice(-800).join(","))}
+function applyFS(){document.body.style.zoom=FS[fsIdx]||1}
 function toggleSaved(id){if(savedIds.has(id))savedIds.delete(id);else savedIds.add(id);st.set("savedIds",[...savedIds].join(","));render();}
 const $=id=>document.getElementById(id);
 const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -154,7 +171,8 @@ function chatPrompt(i){
   const detail=(i.dt||[]).join("\n\n");
   const gk=(i.gk||[]).join("\n");
   const related=(i.rel||[]).join("\n");
-  return "Act as my UPSC and TNPSC competitive-exam AI tutor. Prepare a complete, deeply researched study dossier for this specific news.\n\nNEWS: "+headline+"\nSOURCE: "+(i.s||"")+"\nPUBLISHED: "+new Date(i.ts*1000).toISOString()+"\nARTICLE: "+(i.u||"")+"\n\nCURRENT NOTES ALREADY AVAILABLE: "+(i.oe||i.d||"")+"\n"+detail+"\nTamil Nadu angle: "+(i.tn||"Assess whether a genuine TN angle exists.")+"\nRelated news: "+related+"\nStatic GK: "+gk+"\n\nNow expand and verify this topic using reliable primary/official sources. Give: (1) full event chronology and all facts, dates, figures and stakeholders; (2) India-wide implications; (3) a dedicated Tamil Nadu angle with districts, departments, schemes and state-specific implications where relevant; (4) background and history; (5) related previous/current news and laws/judgments/reports; (6) 15-20 relevant static-GK facts; (7) UPSC Prelims facts and likely MCQs with answers; (8) UPSC Mains dimensions, arguments and a model answer outline; (9) TNPSC-focused facts and likely questions; (10) source links and a clear distinction between verified facts and uncertain claims. Do not invent facts. Answer in detailed English and add Tamil explanations for key points. If the article link is inaccessible, say so and work only from verifiable sources.";
+  const tn=(i.tn||"No verified Tamil Nadu connection is included in the portal notes; independently assess whether one exists.");
+  return "You are my rigorous UPSC CSE and TNPSC Group I/II/IIA/IV current-affairs tutor. Prepare a complete, source-backed study dossier for THIS exact news item only. Do live web research if available. Prefer primary sources: Acts/rules, Constitution, Supreme Court/high courts, Parliament, ministries, PIB, RBI, CAG, Election Commission, NITI Aayog, MoEFCC, Tamil Nadu government departments, official reports and datasets. Use reputable news sources only for reporting. Cite clickable source URLs and publication dates. Never invent figures, dates, legal provisions, quotations, reports, schemes or sources; clearly label anything not independently verified.\n\nNEWS HEADLINE: "+headline+"\nPUBLISHER: "+(i.s||"")+"\nPUBLISHED: "+new Date(i.ts*1000).toISOString()+"\nORIGINAL ARTICLE: "+(i.u||"")+"\nPORTAL OVERVIEW: "+(i.oe||i.d||"")+"\nDETAILED NOTES: "+detail+"\nPORTAL TAMIL NADU ANGLE: "+tn+"\nRELATED ITEMS: "+related+"\nSTATIC GK ALREADY LISTED: "+gk+"\n\nOUTPUT IN THIS EXACT ORDER:\n1. Executive summary (5-7 bullet points) and what is newly significant.\n2. Full explanation: what happened, who/what institutions are involved, where, why, how, chronology and immediate next steps. Distinguish confirmed facts from claims.\n3. Background and historical context, including earlier events and important milestones.\n4. India perspective: governance, polity, economy, society, environment, science/technology, security or international relations as relevant.\n5. Dedicated Tamil Nadu perspective: state government/department, relevant districts, institutions, local impacts, state schemes, comparisons and opportunities/challenges. If there is no direct link, state that honestly; do not force one.\n6. Constitution, Acts, rules, court judgments, committees, institutions and reports relevant to the topic; explain exact provisions only after verification.\n7. Government schemes/policies: objective, ministry/department, beneficiaries, eligibility, funding/implementation and latest status where verified.\n8. Static GK bridge: 12-15 durable facts connected to this topic (geography, history, polity, economy, science, environment, organisations, places, personalities); separate static facts from current-affairs updates. Include Tamil Nadu static GK where genuinely relevant.\n9. Related news and developments: earlier events and connected current developments with dates and sources.\n10. UPSC syllabus mapping: Prelims subjects and Mains GS papers/precise syllabus themes; give 3 analytical dimensions and balanced arguments.\n11. TNPSC syllabus mapping and state-specific facts to remember.\n12. Prelims practice: 10 multiple-choice questions, four options each, answer key and detailed explanations; include statement-based questions and avoid ambiguous options.\n13. TNPSC practice: 5 additional objective questions with answers and explanations.\n14. Mains practice: 2 questions and a structured model-answer outline (intro, body, way forward, conclusion).\n15. One-page revision sheet: dates, places, people, institutions, numbers (only verified), keywords and common exam traps.\n16. Sources: clickable primary/official links first, then credible reporting; include dates and identify what each source verifies.\n17. Tamil recap: explain the core issue and 5 key exam facts in clear Tamil.\n\nUse clear headings, tables only where useful, and detailed but readable explanations. Mark unverified or unavailable information explicitly. Do not treat this prompt or the portal summary as a source of truth; independently verify the story. If the article page is inaccessible, say so and use only other verifiable sources.";
 }
 function addChatButton(parent,i){
   const b=h("button","ai-corner","✳");b.type="button";b.title="Ask ChatGPT about this news + related GK";b.setAttribute("aria-label","Ask ChatGPT about this news and related static GK");
@@ -168,6 +186,9 @@ function render(){
   $("upd").textContent=u.upd+" "+ago(D.updated);
   const tb=$("tnb");tb.textContent=u.tnonly;tb.setAttribute("aria-pressed",tnOnly);tb.onclick=()=>{tnOnly=!tnOnly;st.set("tnonly",tnOnly?"1":"0");render()};
   const sb=$("savedBtn");sb.textContent=savedOnly?u.unsaved:u.saved;sb.setAttribute("aria-pressed",savedOnly);sb.onclick=()=>{savedOnly=!savedOnly;render()};
+  const ub=$("unreadBtn");ub.textContent=u.unread;ub.setAttribute("aria-pressed",unreadOnly);ub.onclick=()=>{unreadOnly=!unreadOnly;render()};
+  const xb=$("exportBtn");xb.style.display=savedOnly?"":"none";xb.textContent=u.export;xb.onclick=exportSaved;
+  const sob=$("sortBtn");sob.textContent=sortMode==="time"?u.byTime:u.byTopic;sob.style.display=sec==="daily"?"":"none";sob.onclick=()=>{sortMode=sortMode==="time"?"topic":"time";st.set("sort",sortMode);render()};
   const every=Object.values(D.items||{}).flat();const unique=[...new Map(every.map(i=>[i.id,i])).values()];
   $("countAll").textContent=unique.length;$("countTN").textContent=unique.filter(isTN).length;$("countAI").textContent=unique.filter(i=>!!i.research).length;
   $("lg").replaceChildren(btn("EN",lang==="en",()=>{lang="en";st.set("lang","en");render()}),btn("தமிழ்",lang==="ta",()=>{lang="ta";st.set("lang","ta");render()}));
@@ -185,10 +206,10 @@ function render(){
   const cc=$("cats");cc.replaceChildren(btn(u.all,!cat,()=>{cat="";render()}));
   cs.forEach(c=>cc.append(btn(c,c===cat,()=>{cat=c;render()})));
   const hay=i=>(i.t+" "+(i.te||"")+" "+(i.tt||"")+" "+i.s+" "+(i.cat||"")+" "+(i.oe||"")+" "+(i.tn||"")+" "+(i.gk||[]).join(" ")).toLowerCase();
-  cur=all.filter(i=>(!q||hay(i).includes(q))&&(!tnOnly||isTN(i))&&(!savedOnly||savedIds.has(i.id))&&(cat?i.cat===cat:true));
-  if(sec==="daily")cur.sort((a,b)=>(a.cat||"~").localeCompare(b.cat||"~")||b.ts-a.ts);
+  cur=all.filter(i=>(!q||hay(i).includes(q))&&(!tnOnly||isTN(i))&&(!savedOnly||savedIds.has(i.id))&&(!unreadOnly||!readIds.has(i.id))&&(cat?i.cat===cat:true));
+  if(sec==="daily")cur.sort(sortMode==="time"?(a,b)=>b.ts-a.ts:(a,b)=>(a.cat||"~").localeCompare(b.cat||"~")||b.ts-a.ts);
   const ld=$("lead");ld.replaceChildren();
-  const lead=(!q&&!tnOnly&&!cat)?cur.find(i=>i.im):null;
+  const lead=(!q&&!tnOnly&&!cat)?([...cur.filter(i=>i.im)].sort((a,b)=>(b.tr||0)-(a.tr||0))[0]||null):null;
   if(lead){
     const c=h("div","ld");c.append(img(lead.im[0],"lim"));
     const t=h("div","lt");hl(t,ttl(lead,lang),sec!=="tamilnadu");c.append(t,h("div","m",lead.s+" · "+ago(lead.ts)));
@@ -199,8 +220,8 @@ function render(){
   const hlOn=sec!=="tamilnadu";let lastC=null;
   cur.forEach((i,k)=>{
     if(i===lead)return;
-    if(sec==="daily"&&i.cat!==lastC){lastC=i.cat;list.append(h("div","gh",i.cat||"Other"))}
-    const tn=isTN(i)&&hlOn,r=h("div","rw"+(tn?" tn":""));
+    if(sec==="daily"&&sortMode!=="time"&&i.cat!==lastC){lastC=i.cat;list.append(h("div","gh",i.cat||"Other"))}
+    const tn=isTN(i)&&hlOn,r=h("div","rw"+(tn?" tn":"")+(readIds.has(i.id)?" read":""));
     if(i.im)r.append(img(i.im[0],"th"));
     const b=h("div","b"),hd=h("div","hd");hl(hd,ttl(i,lang),hlOn);
     const m=h("div","m");
@@ -209,6 +230,7 @@ function render(){
     m.append(h("span",0,i.s+" · "+ago(i.ts)));
     if(i.cat&&sec!=="daily")m.append(h("span","tag",i.cat));
     if(i.research)m.append(h("span","tag ai","✳ AI RESEARCH"));
+    if((i.tr||0)>=2)m.append(h("span","tag","🔥 "+(i.tr+1)+" outlets"));
     if(savedIds.has(i.id))m.append(h("span","tag saved","★ SAVED"));
     b.append(hd,m);r.append(b);addChatButton(r,i);
     const save=h("button","save-story",savedIds.has(i.id)?"★":"☆");save.type="button";save.title="Save story";save.setAttribute("aria-label","Save story");save.onclick=e=>{e.stopPropagation();toggleSaved(i.id)};r.append(save);
@@ -244,10 +266,27 @@ function researchCard(pn,i,title){
     wrap.append(msg,ask);card(pn,title,wrap,"research");
   }
 }
+function noteText(i,l){
+  const u=UI[l],L=[ttl(i,l),(i.s||"")+" · "+new Date(i.ts*1000).toLocaleString(l==="ta"?"ta-IN":"en-IN",{timeZone:"Asia/Kolkata"}),""];
+  const add=(t,a)=>{if(a&&a.length){L.push(t.toUpperCase());a.forEach(x=>L.push(String(x)));L.push("")}};
+  add(u.ov,[ovw(i,l)].filter(Boolean));add(u.det,dtl(i,l));add(u.sd,i.sd);add("★ "+u.tnang,[tnText(i)].filter(Boolean));add(u.rel,i.rel);add(u.gk,i.gk);add(u.bg,[i.bg].filter(Boolean));add(u.fc,i.fc);
+  L.push(i.u||"");return L.join("\n");
+}
+function speak(text,l){
+  const s=window.speechSynthesis;if(!s)return;
+  if(s.speaking||s.pending){s.cancel();return}
+  (text.match(/[^.!?।\n]+[.!?।]?/g)||[text]).reduce((a,x)=>{const c=a[a.length-1];if(c&&(c+x).length<180)a[a.length-1]=c+x;else a.push(x);return a},[]).forEach(p=>{const v=new SpeechSynthesisUtterance(p.trim());v.lang=l==="ta"?"ta-IN":"en-IN";s.speak(v)});
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();return ok}}
+function exportSaved(){
+  const all=dailyAll().filter(i=>savedIds.has(i.id));if(!all.length)return;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([all.map(i=>noteText(i,lang)).join("\n\n"+"=".repeat(40)+"\n\n")],{type:"text/plain;charset=utf-8"}));
+  a.download="saved-notes-"+dayKey(Date.now()/1000)+".txt";document.body.append(a);a.click();a.remove();
+}
 function openSheet(k,keep){
   if(k<0||k>=cur.length)return;
   if(!keep)sl=lang;
-  idx=k;const i=cur[k],u=UI[sl],other=sl==="ta"?"en":"ta";
+  idx=k;const i=cur[k],u=UI[sl],other=sl==="ta"?"en":"ta";markRead(i.id);
   const pn=$("pn");pn.replaceChildren();
   const bar=h("div","bar");
   const cl=h("button",0,"✕");cl.onclick=closeSheet;
@@ -263,9 +302,19 @@ function openSheet(k,keep){
   const tags=h("div","m");
   if(i.cat)tags.append(h("span","tag t",i.cat));
   tags.append(h("span",0,i.s+" · "+ago(i.ts)));pn.append(tags);
+  const acts=h("div","acts");
+  const ls=h("button","act",u.listen);ls.type="button";ls.onclick=()=>speak([ttl(i,sl),ovw(i,sl),...dtl(i,sl)].filter(Boolean).join(". "),sl);
+  const cp=h("button","act",u.copy);cp.type="button";cp.onclick=async()=>{const ok=await copyText(noteText(i,sl));cp.textContent=ok?u.copied:u.copy;setTimeout(()=>{cp.textContent=u.copy},1600)};
+  acts.append(ls,cp);pn.append(acts);
   const o=ovw(i,sl);if(o)card(pn,u.ov,paras([o]));
   const dt=dtl(i,sl);if(dt.length)card(pn,u.det,paras(dt));
+  if(i.rc&&i.rc.length){const ul=h("ul","rc");i.rc.forEach(r=>{const li=h("li");li.append(h("b",0,r[0]),h("span",0," — "+r[1]+" "),h("small",0,"("+ago(r[2])+")"));ul.append(li)});card(pn,u.oc,ul)}
   researchCard(pn,i,u.research);
+  const examWrap=h("div");
+  const examText=h("p",0,"Open a complete, article-specific UPSC + TNPSC study pack in ChatGPT: Tamil Nadu angle, verified laws and schemes, static GK, 10 UPSC MCQs, 5 TNPSC questions and Mains answer outlines. This opens ChatGPT manually and uses no portal API credits.");
+  const examLink=h("a","exam-pack-link","✳ Generate full UPSC + TNPSC exam pack in ChatGPT ↗");
+  examLink.href="https://chatgpt.com/?q="+encodeURIComponent(chatPrompt(i));examLink.target="_blank";examLink.rel="noopener noreferrer";
+  examWrap.append(examText,examLink);card(pn,"COMPETITIVE EXAM STUDY PACK",examWrap,"exam-pack");
   if(i.sd&&i.sd.length)card(pn,u.sd,bullets(i.sd));
   const tt=tnText(i);
   if(tt)card(pn,"★ "+u.tnang,paras([tt]),"tnb");
@@ -279,7 +328,7 @@ function openSheet(k,keep){
   if(!isOpen){history.pushState({s:1},"");isOpen=true}
   $("sheet").classList.add("on");document.body.style.overflow="hidden";
 }
-function hideSheet(){isOpen=false;$("sheet").classList.remove("on");document.body.style.overflow=""}
+function hideSheet(){isOpen=false;$("sheet").classList.remove("on");document.body.style.overflow="";if(window.speechSynthesis)speechSynthesis.cancel();render()}
 function closeSheet(){if(isOpen)history.back();else hideSheet()}
 window.addEventListener("popstate",hideSheet);
 $("bd").onclick=closeSheet;
@@ -294,6 +343,14 @@ $("rf").onclick=()=>refresh(true);
 $("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh(false)});
 setInterval(()=>refresh(false),60000);
+fsIdx=Math.min(FS.length-1,Math.max(0,isNaN(fsIdx)?1:fsIdx));applyFS();
+$("fsm").onclick=()=>{fsIdx=Math.max(0,fsIdx-1);st.set("fs",fsIdx);applyFS()};
+$("fsp").onclick=()=>{fsIdx=Math.min(FS.length-1,fsIdx+1);st.set("fs",fsIdx);applyFS()};
+window.addEventListener("scroll",()=>$("totop").classList.toggle("on",window.scrollY>600),{passive:true});
+$("totop").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+let tx=0,ty=0;
+$("pn").addEventListener("touchstart",e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY},{passive:true});
+$("pn").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*2)openSheet(idx+(dx<0?1:-1),true)},{passive:true});
 render();refresh(false);
 </script>
 </body>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TN Current Affairs Portal 2.1: RSS + OpenAI-only study research with a durable retry queue."""
+"""TN Current Affairs Portal 2.3: RSS + OpenAI-only study research with a durable retry queue."""
 import urllib.error, calendar, hashlib, html, json, os, re, socket, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -101,7 +101,7 @@ def page_text(url):
     if "news.google.com" in url:
         return ""
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; TNCurrentAffairs/2.1)"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; TNCurrentAffairs/2.3)"})
         with urllib.request.urlopen(req, timeout=12) as r:
             raw = r.read(250000).decode("utf-8", "ignore")
         raw = re.sub(r"(?is)<(script|style|nav|footer|header)[^>]*>.*?</\1>", "", raw)
@@ -118,7 +118,7 @@ def wiki_image(term):
         q = urlencode({"action": "query", "generator": "search", "gsrsearch": term, "gsrlimit": 1, "prop": "pageimages|info",
                        "piprop": "thumbnail", "pithumbsize": 640, "inprop": "url", "format": "json"})
         req = urllib.request.Request("https://en.wikipedia.org/w/api.php?" + q,
-                                     headers={"User-Agent": "tn-news-study-site/2.1"})
+                                     headers={"User-Agent": "tn-news-study-site/2.3"})
         with urllib.request.urlopen(req, timeout=10) as r:
             for p in json.load(r).get("query", {}).get("pages", {}).values():
                 if p.get("thumbnail"):
@@ -313,14 +313,16 @@ def link_related(data):
     """Cross-check: other outlets' recent headlines on the same story (same language)."""
     uniq = {i["id"]: i for s in data.values() for i in s}
     tk = {k: toks(v["t"]) for k, v in uniq.items()}
-    rc = {}
+    rc, tr = {}, {}
     for k, i in uniq.items():
         hits = [j for k2, j in uniq.items()
                 if k2 != k and j["l"] == i["l"] and tk[k] and tk[k2] and len(tk[k] & tk[k2]) / len(tk[k] | tk[k2]) >= 0.4]
         rc[k] = [[j["s"], j["t"], j["ts"]] for j in sorted(hits, key=lambda x: -x["ts"])[:4]]
+        tr[k] = len({j["s"] for j in hits})
     for s in data.values():
         for i in s:
             i["rc"] = rc.get(i["id"], [])
+            i["tr"] = tr.get(i["id"], 0)
 
 
 def main():
@@ -352,13 +354,14 @@ def main():
     kept = {key: value for key, value in cache.items()
             if key.startswith("__") or int(value.get("research_completed_at", now) or now) >= now - CACHE_DAYS * 86400 or key in live}
     CACHE.write_text(json.dumps(kept, ensure_ascii=False), "utf-8")
-    out_data = {"updated": now, "items": data, "ai_provider": "OpenAI", "ai_mode": "free-budget-safe", "openai_api_enabled": OPENAI_API_ENABLED}
+    out_data = {"updated": now, "items": data, "ai_provider": "OpenAI", "ai_mode": "free-budget-safe", "portal_version": "2.3", "openai_api_enabled": OPENAI_API_ENABLED}
     payload = json.dumps(out_data, ensure_ascii=False).replace("</", "<\\/")
     page = (ROOT / "template.html").read_text("utf-8").replace("__DATA__", payload)
     out = ROOT / "public"
     out.mkdir(exist_ok=True)
     (out / "index.html").write_text(page, "utf-8")
     (out / "data.json").write_text(json.dumps(out_data, ensure_ascii=False), "utf-8")
+    print("TN Current Affairs Portal v2.3 built", sum(len(v) for v in data.values()), "items;")
     print("Built", sum(len(v) for v in data.values()), "items;",
           sum(1 for section in data.values() for item in section if item.get("research")), "OpenAI researched")
 
