@@ -193,7 +193,7 @@ Return a detailed, readable research brief with these headings:
 8. What to watch / facts requiring official confirmation
 
 Use clear dates. Distinguish confirmed facts, analysis and uncertainty. Do not invent details or citations. Include source URLs in the response where possible. Answer in concise but substantive exam-focused English; add Tamil terms/names where useful."""
-    payload = {"model": OPENAI_MODEL, "tools": [{"type": "web_search"}], "input": prompt, "include": ["web_search_call.action.sources"]}
+    payload = {"model": OPENAI_MODEL, "tools": [{"type": "web_search", "search_context_size": "high"}], "tool_choice": "required", "reasoning": {"effort": "medium"}, "input": prompt, "include": ["web_search_call.action.sources"]}
     req = urllib.request.Request("https://api.openai.com/v1/responses", json.dumps(payload).encode("utf-8"),
                                  {"Content-Type": "application/json", "Authorization": "Bearer " + OPENAI_KEY})
     try:
@@ -267,21 +267,24 @@ def enrich(data, cache):
             break
         time.sleep(5)
 
-    # Research is a separate queue: cached Gemini notes must not prevent a story
-    # from receiving its own ChatGPT live-web research panel.
-    if OPENAI_KEY:
-        all_items = [i for section in data.values() for i in section]
-        research_todo = sorted(
-            (i for i in all_items if not cache.get(i["id"], {}).get("research")),
-            key=lambda i: -i["ts"]
-        )[:MAX_RESEARCH_PER_RUN]
-        print("ChatGPT live web research queued this run =", len(research_todo))
-        for item in research_todo:
-            item["x"] = page_text(item["u"])
-            research = openai_web_research(item)
-            if research:
-                cache.setdefault(item["id"], {}).update(research)
-            time.sleep(2)
+
+def run_chatgpt_research(data, cache):
+    """Run article-specific OpenAI web research independently of Gemini notes."""
+    if not OPENAI_KEY:
+        print("No OPENAI_API_KEY: ChatGPT web research is not enabled")
+        return
+    all_items = [i for section in data.values() for i in section]
+    research_todo = sorted(
+        (i for i in all_items if not cache.get(i["id"], {}).get("research")),
+        key=lambda i: -i["ts"]
+    )[:MAX_RESEARCH_PER_RUN]
+    print("ChatGPT live web research queued this run =", len(research_todo))
+    for item in research_todo:
+        item["x"] = page_text(item["u"])
+        research = openai_web_research(item)
+        if research:
+            cache.setdefault(item["id"], {}).update(research)
+        time.sleep(2)
 
 
 def main():
@@ -297,8 +300,8 @@ def main():
         enrich(data, cache)
     else:
         print("No GEMINI_API_KEY: translation/overview/Mains notes skipped")
-    if not OPENAI_KEY:
-        print("No OPENAI_API_KEY: live ChatGPT web-research panels skipped; existing Gemini notes still build")
+    # Important: run research even when GEMINI_API_KEY is absent.
+    run_chatgpt_research(data, cache)
     live = {i["id"] for s in data.values() for i in s}
     for s in data.values():
         for i in s:

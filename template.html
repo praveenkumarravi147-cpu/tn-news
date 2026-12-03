@@ -203,8 +203,13 @@ function researchCard(pn,i,title){
     }
     card(pn,title,wrap,"research");
   } else {
-    const msg=h("p",0,"No saved live-web research is available for this story yet. Add an OpenAI API key as OPENAI_API_KEY and run build.py; each article receives its own ChatGPT web-search brief and source links as it is processed.");
-    card(pn,title,msg,"research");
+    const wrap=h("div");
+    const msg=h("p",0,"Automatic live-web research has not been generated for this article yet. To show saved research here, add OPENAI_API_KEY to your GitHub Actions repository secrets and rerun the news build. This research runs independently of the Gemini notes key.");
+    const ask=h("a",0,"✳ Research this exact news in ChatGPT now ↗");
+    ask.href="https://chatgpt.com/?q="+encodeURIComponent(chatPrompt(i));
+    ask.target="_blank";ask.rel="noopener noreferrer";
+    ask.style.color="var(--accent)";ask.style.fontWeight="700";
+    wrap.append(msg,ask);card(pn,title,wrap,"research");
   }
 }
 function openSheet(k,keep){
