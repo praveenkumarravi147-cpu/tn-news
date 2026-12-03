@@ -11,10 +11,13 @@ ROOT = Path(__file__).parent
 CFG = json.loads((ROOT / "feeds.json").read_text("utf-8"))
 MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 80, 15, 4
 MAX_NEW, BATCH = 80, 2            # Detailed AI notes; smaller batches preserve output completeness
+MAX_RESEARCH_PER_RUN = 80         # Live ChatGPT web research per build; remaining stories are queued for later builds
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip("\"'").strip()
+OPENAI_KEY = os.environ.get("OPENAI_API_KEY", "").strip().strip("\"'").strip()
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL") or "gpt-5.4"
 CACHE = ROOT / ".cache" / "analysis3_detailed.json"
-FIELDS = ("te", "tt", "oe", "ot", "tn", "cat", "bg", "dt", "dtt", "sd", "rel", "gk", "fc")
+FIELDS = ("te", "tt", "oe", "ot", "tn", "cat", "bg", "dt", "dtt", "sd", "rel", "gk", "fc", "research", "research_sources")
 
 
 def gn(q):
@@ -168,6 +171,63 @@ def ask(items):
         return salvage(txt)
 
 
+def openai_web_research(item):
+    """Use ChatGPT + live web search to create a per-article research panel with source links."""
+    if not OPENAI_KEY:
+        return None
+    prompt = f"""You are a web-research assistant for UPSC and TNPSC preparation. Research ONLY this specific news story and its direct connections. Search the live web, prioritising official/primary sources (PIB, ministries, Parliament, Supreme Court, government departments, reports, UN/international bodies) and reputable news outlets.
+NEWS HEADLINE: {item['t']}
+PUBLISHED: {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(item['ts']))}
+PUBLISHER: {item['s']}
+ORIGINAL ARTICLE URL: {item['u']}
+ARTICLE EXTRACT: {item.get('x') or item.get('d') or 'Not available'}
+
+Return a detailed, readable research brief with these headings:
+1. What happened — corroborated update and key facts
+2. What other reliable sources report — compare coverage and identify any differing details
+3. Background and chronology — relevant earlier developments
+4. India / national implications
+5. Tamil Nadu connection — specific state impact, institutions, districts, schemes or clearly say no direct connection
+6. UPSC / TNPSC relevance — syllabus themes and why it matters
+7. Related static GK — 8-12 precise facts, with care over dates and constitutional/legal references
+8. What to watch / facts requiring official confirmation
+
+Use clear dates. Distinguish confirmed facts, analysis and uncertainty. Do not invent details or citations. Include source URLs in the response where possible. Answer in concise but substantive exam-focused English; add Tamil terms/names where useful."""
+    payload = {"model": OPENAI_MODEL, "tools": [{"type": "web_search"}], "input": prompt, "include": ["web_search_call.action.sources"]}
+    req = urllib.request.Request("https://api.openai.com/v1/responses", json.dumps(payload).encode("utf-8"),
+                                 {"Content-Type": "application/json", "Authorization": "Bearer " + OPENAI_KEY})
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            data = json.load(r)
+        text_out = data.get("output_text", "")
+        sources, seen = [], set()
+        for block in data.get("output", []):
+            if block.get("type") == "web_search_call":
+                action = block.get("action") or {}
+                for src in action.get("sources", []):
+                    url = src.get("url")
+                    if url and url not in seen:
+                        seen.add(url)
+                        sources.append({"title": src.get("title") or url, "url": url})
+        # Some API response variants expose text only inside output message content.
+        if not text_out:
+            parts = []
+            for block in data.get("output", []):
+                if block.get("type") == "message":
+                    for part in block.get("content", []):
+                        if part.get("type") == "output_text":
+                            parts.append(part.get("text", ""))
+            text_out = "\n\n".join(parts)
+        if not text_out.strip():
+            raise RuntimeError("OpenAI research returned no text")
+        return {"research": text_out.strip(), "research_sources": sources}
+    except urllib.error.HTTPError as e:
+        print("ChatGPT web research failed:", e.code, e.read().decode("utf-8", "ignore")[:300])
+    except Exception as e:
+        print("ChatGPT web research failed:", e)
+    return None
+
+
 def toks(t):
     return {w for w in re.split(r"[\s\-–—:;,.!?()'\"‘’“”|/]+", t.lower()) if len(w) > 3}
 
@@ -207,6 +267,22 @@ def enrich(data, cache):
             break
         time.sleep(5)
 
+    # Research is a separate queue: cached Gemini notes must not prevent a story
+    # from receiving its own ChatGPT live-web research panel.
+    if OPENAI_KEY:
+        all_items = [i for section in data.values() for i in section]
+        research_todo = sorted(
+            (i for i in all_items if not cache.get(i["id"], {}).get("research")),
+            key=lambda i: -i["ts"]
+        )[:MAX_RESEARCH_PER_RUN]
+        print("ChatGPT live web research queued this run =", len(research_todo))
+        for item in research_todo:
+            item["x"] = page_text(item["u"])
+            research = openai_web_research(item)
+            if research:
+                cache.setdefault(item["id"], {}).update(research)
+            time.sleep(2)
+
 
 def main():
     sections = {}
@@ -221,6 +297,8 @@ def main():
         enrich(data, cache)
     else:
         print("No GEMINI_API_KEY: translation/overview/Mains notes skipped")
+    if not OPENAI_KEY:
+        print("No OPENAI_API_KEY: live ChatGPT web-research panels skipped; existing Gemini notes still build")
     live = {i["id"] for s in data.values() for i in s}
     for s in data.values():
         for i in s:

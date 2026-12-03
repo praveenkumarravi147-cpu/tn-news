@@ -44,6 +44,7 @@ input::placeholder{color:var(--mute)}
 .rw{position:relative;padding-right:54px}
 .ai-corner{position:absolute;right:11px;top:11px;width:36px;height:36px;padding:0;border:1px solid var(--gold);border-radius:50%;background:var(--pn);color:var(--accent);display:grid;place-items:center;font:700 19px/1 Inter,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.22)}
 .ai-corner:active{transform:scale(.94)}
+.rw,.ld{cursor:pointer}.rw .hd{cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}.rw:active .hd,.rw:hover .hd{text-decoration-color:var(--glb)}.research-sources li{padding:4px 0}.ai-detail{white-space:nowrap}
 .ai-detail{display:inline-flex;align-items:center;gap:7px;margin:10px 0 2px;padding:9px 14px;border:1px solid var(--gold);border-radius:99px;background:var(--hi);color:var(--accent);font:600 .78rem Inter,sans-serif;text-decoration:none}
 .rw.tn{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold),0 10px 30px rgba(219,182,94,.15)}
 .th{width:84px;height:84px;object-fit:cover;border-radius:13px;flex:none;border:1px solid var(--glb)}
@@ -67,6 +68,10 @@ mark{background:var(--hi);color:var(--accent);padding:0 3px;border-radius:4px;fo
 .sc h3{font:600 .7rem Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
 .sc p{margin:0 0 9px}.sc p:last-child{margin:0}.sc ul{margin:0;padding-left:20px}.sc li{padding:3px 0}
 .sc.tnb{background:var(--hi);border-color:var(--gold)}
+.sc.research{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.06)}
+.research-body{white-space:pre-wrap;line-height:1.65}
+.research-sources{margin:10px 0 0;padding-left:20px}
+.research-sources a{color:var(--accent);overflow-wrap:anywhere}
 .note{font-size:.7rem;color:var(--mute);margin-top:20px}
 </style>
 </head>
@@ -87,13 +92,13 @@ let D=__DATA__;
 const UI={
  en:{title:"TN & India Daily",daily:"Daily",tamilnadu:"Tamil Nadu",india:"India",analysis:"Editorials",search:"Search news…",
   upd:"Updated",none:"No stories found.",rf:"↻ Refresh",tnonly:"★ Tamil Nadu only",src:"Source",all:"All",img:"Image",
-  ov:"Overview",det:"Full detail",sd:"Scheme / policy details",rel:"Previous & related news",gk:"Related GK",fc:"Fact check",bg:"Background",tnang:"Tamil Nadu angle",
+  ov:"Overview",det:"Full detail",sd:"Scheme / policy details",rel:"Previous & related news",gk:"Related GK",fc:"Fact check",bg:"Background",tnang:"Tamil Nadu angle",research:"ChatGPT research for this specific news (live web results)",
   pend:"Detailed notes will appear after the next update.",
   note:"Notes are AI-generated from the news text and general knowledge and can contain errors. Verify dates, figures and scheme details with official sources.",
   foot:"Checks for new stories every minute."},
  ta:{title:"தமிழ்நாடு & இந்தியா",daily:"தினசரி",tamilnadu:"தமிழ்நாடு",india:"இந்தியா",analysis:"தலையங்கம்",search:"செய்திகளைத் தேடுங்கள்…",
   upd:"புதுப்பிப்பு",none:"செய்திகள் இல்லை.",rf:"↻ புதுப்பி",tnonly:"★ தமிழ்நாடு மட்டும்",src:"மூலம்",all:"அனைத்தும்",img:"படம்",
-  ov:"கண்ணோட்டம்",det:"முழு விவரம்",sd:"திட்ட / கொள்கை விவரங்கள் (English)",rel:"முந்தைய & தொடர்புடைய செய்திகள் (English)",gk:"தொடர்புடைய பொது அறிவு (English)",fc:"உண்மை சரிபார்ப்பு (English)",bg:"பின்னணி",tnang:"தமிழ்நாடு கோணம்",
+  ov:"கண்ணோட்டம்",det:"முழு விவரம்",sd:"திட்ட / கொள்கை விவரங்கள் (English)",rel:"முந்தைய & தொடர்புடைய செய்திகள் (English)",gk:"தொடர்புடைய பொது அறிவு (English)",fc:"உண்மை சரிபார்ப்பு (English)",bg:"பின்னணி",tnang:"தமிழ்நாடு கோணம்",research:"இந்தச் செய்திக்கான ChatGPT ஆய்வு (நேரடி இணைய முடிவுகள்)",
   pend:"விரிவான குறிப்புகள் அடுத்த புதுப்பிப்பில் வரும்.",
   note:"குறிப்புகள் செய்தி உரை மற்றும் பொது அறிவிலிருந்து AI மூலம் உருவாக்கப்பட்டவை; பிழைகள் இருக்கலாம். தேதிகள், எண்கள், திட்ட விவரங்களை அதிகாரப்பூர்வ மூலங்களில் சரிபார்க்கவும்.",
   foot:"ஒவ்வொரு நிமிடமும் புதிய செய்திகள் சரிபார்க்கப்படும்."}
@@ -187,6 +192,21 @@ function render(){
 function card(pn,title,node,cls){const c=h("div","sc"+(cls?" "+cls:""));c.append(h("h3",0,title),node);pn.append(c)}
 function paras(arr){const bx=h("div");arr.forEach(p=>{const e=h("p");hl(e,p,true);bx.append(e)});return bx}
 function bullets(arr){const ul=h("ul");arr.forEach(x=>{const li=h("li");hl(li,x,true);ul.append(li)});return ul}
+function researchCard(pn,i,title){
+  if(i.research){
+    const body=h("div","research-body");body.textContent=i.research;
+    const wrap=h("div");wrap.append(body);
+    if(Array.isArray(i.research_sources)&&i.research_sources.length){
+      const ul=h("ul","research-sources");
+      i.research_sources.forEach(src=>{if(!src||!src.url)return;const li=h("li"),a=h("a",0,src.title||src.url);a.href=src.url;a.target="_blank";a.rel="noopener noreferrer";li.append(a);ul.append(li)});
+      wrap.append(ul);
+    }
+    card(pn,title,wrap,"research");
+  } else {
+    const msg=h("p",0,"No saved live-web research is available for this story yet. Add an OpenAI API key as OPENAI_API_KEY and run build.py; each article receives its own ChatGPT web-search brief and source links as it is processed.");
+    card(pn,title,msg,"research");
+  }
+}
 function openSheet(k,keep){
   if(k<0||k>=cur.length)return;
   if(!keep)sl=lang;
@@ -207,6 +227,7 @@ function openSheet(k,keep){
   tags.append(h("span",0,i.s+" · "+ago(i.ts)));pn.append(tags);
   const o=ovw(i,sl);if(o)card(pn,u.ov,paras([o]));
   const dt=dtl(i,sl);if(dt.length)card(pn,u.det,paras(dt));
+  researchCard(pn,i,u.research);
   if(i.sd&&i.sd.length)card(pn,u.sd,bullets(i.sd));
   const tt=tnText(i);
   if(tt)card(pn,"★ "+u.tnang,paras([tt]),"tnb");
